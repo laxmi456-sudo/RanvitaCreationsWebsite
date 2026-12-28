@@ -42,7 +42,7 @@ function productCard(product, imageUrl) {
   const currentPrice = discounted ? product.discount_price : product.price;
   const price = money(currentPrice);
   const image = imageUrl
-    ? `<div class="w-full aspect-square flex items-center justify-center bg-white p-2"><img src="${imageUrl}" alt="${name}" class="w-full h-full object-contain" loading="lazy"></div>`
+    ? `<div class="w-full aspect-square flex items-center justify-center bg-white p-2"><img data-product-preview src="${escapeHtml(imageUrl)}" alt="${name}" title="Click to zoom" class="w-full h-full object-contain cursor-zoom-in" loading="lazy"></div>`
     : `<div class="w-full aspect-square flex items-center justify-center bg-purple-100 text-purple-500"><i class="fa-solid fa-gift text-4xl"></i></div>`;
   return `
     <article class="h-full bg-white rounded-xl shadow-md overflow-hidden border border-purple-100 flex flex-col hover:shadow-xl transition-shadow">
@@ -55,6 +55,30 @@ function productCard(product, imageUrl) {
       </div>
     </article>`;
 }
+function openProductImage(src, alt) {
+  const modal = document.getElementById("product-image-modal");
+  const largeImage = document.getElementById("product-image-large");
+  if (!modal || !largeImage) return;
+  largeImage.src = src;
+  largeImage.alt = alt || "Enlarged product";
+  modal.classList.remove("hidden");
+  document.body.classList.add("overflow-hidden");
+}
+function closeProductImage() {
+  const modal = document.getElementById("product-image-modal");
+  const largeImage = document.getElementById("product-image-large");
+  modal?.classList.add("hidden");
+  if (largeImage) largeImage.src = "";
+  document.body.classList.remove("overflow-hidden");
+}
+document.getElementById("close-product-image")?.addEventListener("click", closeProductImage);
+document.getElementById("product-image-modal")?.addEventListener("click", event => {
+  if (event.target.id === "product-image-modal") closeProductImage();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeProductImage();
+});
+
 async function loadProducts() {
   if (!grid) return;
   const { data, error } = await supabase.from("products")
@@ -81,7 +105,10 @@ async function loadProducts() {
   const saleGrid = document.getElementById("discount-grid");
   if (newSection && newGrid) { newSection.classList.toggle("hidden", !newItems.length); newGrid.innerHTML = newItems.map(x => x.html).join(""); }
   if (saleSection && saleGrid) { saleSection.classList.toggle("hidden", !saleItems.length); saleGrid.innerHTML = saleItems.map(x => x.html).join(""); }
-  for (const target of [grid, newGrid, saleGrid]) target?.querySelectorAll("[data-add-cart]").forEach(button => button.addEventListener("click", () => addToCart(button.dataset.addCart)));
+  for (const target of [grid, newGrid, saleGrid]) {
+    target?.querySelectorAll("[data-add-cart]").forEach(button => button.addEventListener("click", () => addToCart(button.dataset.addCart)));
+    target?.querySelectorAll("[data-product-preview]").forEach(image => image.addEventListener("click", () => openProductImage(image.src, image.alt)));
+  }
 
 }
 function addToCart(id) {
