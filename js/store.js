@@ -115,7 +115,7 @@ async function loadProducts() {
   grid.innerHTML = cards.map(x => x.html).join("");
   const isAllProducts = categoryKey === "all" || !categoryKey;
   const newItems = cards.filter(x => isAllProducts && x.product.is_new_arrival);
-  const saleItems = cards.filter(x => Number(x.product.discount_price) > 0 && Number(x.product.original_price) > Number(x.product.discount_price));
+  const saleItems = cards.filter(x => isAllProducts && Number(x.product.discount_price) > 0 && Number(x.product.original_price) > Number(x.product.discount_price));
   const newSection = document.getElementById("new-arrivals-section");
   const saleSection = document.getElementById("discount-section");
   const newGrid = document.getElementById("new-arrivals-grid");
