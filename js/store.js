@@ -182,5 +182,37 @@ function setupCart() {
   });
   renderCart();
 }
+
+async function loadCustomerGallery() {
+  const gallery = document.getElementById("customer-gallery-grid");
+  if (!gallery) return;
+  const { data, error } = await supabase.from("customer_gallery")
+    .select("id,customer_name,review_text,rating,media_path,media_type")
+    .eq("is_active", true).order("created_at", { ascending: false });
+  if (error) {
+    console.warn("Customer gallery:", error.message);
+    gallery.innerHTML = '<p class="col-span-full text-center text-sm text-purple-600 py-5">Our customer memories will be shared here soon.</p>';
+    return;
+  }
+  if (!data?.length) {
+    gallery.innerHTML = '<p class="col-span-full text-center text-sm text-purple-600 py-5">Our customer memories will be shared here soon. Stay tuned!</p>';
+    return;
+  }
+  const cards = await Promise.all(data.map(async item => {
+    const { data: urlData } = supabase.storage.from("customer-gallery").getPublicUrl(item.media_path);
+    const url = urlData?.publicUrl || "";
+    const media = item.media_type?.startsWith("video/")
+      ? `<video src="${url}" controls playsinline preload="metadata" class="w-full aspect-square object-cover bg-black"></video>`
+      : `<img src="${url}" alt="Customer memory" loading="lazy" class="w-full aspect-square object-cover bg-white">`;
+    const stars = item.rating ? `<p class="text-amber-500 text-sm">${"★".repeat(Number(item.rating))}${"☆".repeat(5 - Number(item.rating))}</p>` : "";
+    return `<article class="bg-white rounded-xl overflow-hidden border border-purple-100 shadow-sm">
+      <div class="relative">${media}<span class="absolute top-2 left-2 bg-purple-900/80 text-white text-[10px] px-2 py-1 rounded-full">${item.media_type?.startsWith("video/") ? "Customer Video" : "Customer Photo"}</span></div>
+      <div class="p-3 text-center">${stars}<p class="text-sm text-gray-700 mt-1">${escapeHtml(item.review_text || "")}</p><p class="text-xs text-purple-800 font-semibold mt-2">${escapeHtml(item.customer_name || "Our Happy Customer")}</p></div>
+    </article>`;
+  }));
+  gallery.innerHTML = cards.join("");
+}
+
 setupCart();
 loadProducts();
+loadCustomerGallery();
