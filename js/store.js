@@ -43,15 +43,15 @@ function productCard(product, imageUrl) {
   const price = money(currentPrice);
   const image = imageUrl
     ? `<div class="w-full aspect-square flex items-center justify-center bg-white p-2"><img data-product-preview src="${escapeHtml(imageUrl)}" alt="${name}" title="Click to zoom" class="w-full h-full object-contain cursor-zoom-in" loading="lazy"></div>`
-    : `<div class="w-full aspect-square flex items-center justify-center bg-purple-100 text-purple-500"><i class="fa-solid fa-gift text-4xl"></i></div>`;
+    : `<div class="w-full aspect-square flex items-center justify-center bg-[#F8E8EE] text-[#A8798C]"><i class="fa-solid fa-gift text-4xl"></i></div>`;
   return `
-    <article class="h-full bg-white rounded-xl shadow-md overflow-hidden border border-purple-100 flex flex-col hover:shadow-xl transition-shadow">
-      <div class="relative overflow-hidden">${image}<span class="absolute top-2 right-2 bg-purple-800/85 text-white text-[10px] px-2 py-1 rounded-full">${category}</span></div>
+    <article class="h-full bg-white rounded-xl shadow-md overflow-hidden border border-[#F1DDE4] flex flex-col hover:shadow-xl transition-shadow">
+      <div class="relative overflow-hidden">${image}<span class="absolute top-2 right-2 bg-[#75465A]/90 text-white text-[10px] px-2 py-1 rounded-full">${category}</span></div>
       <div class="p-3 text-center flex-grow flex flex-col">
-        <h3 class="font-semibold text-sm text-purple-950 line-clamp-2 min-h-10">${name}</h3>
+        <h3 class="font-semibold text-sm text-[#533344] line-clamp-2 min-h-10">${name}</h3>
         ${description ? `<p class="text-xs text-gray-500 mt-1 line-clamp-2 min-h-8">${description}</p>` : ""}
-        <div class="mt-2 flex items-center justify-center gap-2 flex-wrap"><p class="text-purple-800 font-bold text-base">${price}</p>${discounted ? `<span class="text-xs text-gray-500 line-through">${money(product.original_price)}</span><span class="text-[10px] font-bold text-white bg-pink-600 rounded-full px-2 py-1">SALE</span>` : `<span class="text-[10px] font-semibold text-green-700 border border-green-200 bg-green-50 rounded-full px-2 py-1">Price Fixed</span>`}${product.is_new_arrival ? `<span class="text-[10px] font-bold text-white bg-purple-600 rounded-full px-2 py-1">NEW</span>` : ""}</div>
-        <button type="button" data-add-cart="${escapeHtml(product.id)}" class="mt-auto pt-3 w-full bg-[#5c2e82] hover:bg-purple-900 text-white text-xs py-2.5 px-2 rounded-lg font-semibold"><i class="fa-solid fa-bag-shopping mr-1"></i> Add to Cart</button>
+        <div class="mt-2 flex items-center justify-center gap-2 flex-wrap"><p class="text-[#75465A] font-bold text-base">${price}</p>${discounted ? `<span class="text-xs text-gray-500 line-through">${money(product.original_price)}</span><span class="text-[10px] font-bold text-white bg-pink-600 rounded-full px-2 py-1">SALE</span>` : `<span class="text-[10px] font-semibold text-green-700 border border-green-200 bg-green-50 rounded-full px-2 py-1">Price Fixed</span>`}${product.is_new_arrival ? `<span class="text-[10px] font-bold text-white bg-[#A65373] rounded-full px-2 py-1">NEW</span>` : ""}</div>
+        <button type="button" data-add-cart="${escapeHtml(product.id)}" class="mt-auto pt-3 w-full bg-[#A65373] hover:bg-purple-900 text-white text-xs py-2.5 px-2 rounded-lg font-semibold"><i class="fa-solid fa-bag-shopping mr-1"></i> Add to Cart</button>
       </div>
     </article>`;
 }
@@ -108,7 +108,7 @@ async function loadProducts() {
   const headings = { bouquets: "Bouquets", customizedgift: "Customized Gift", keychains: "Key Chains", homedecors: "Home Decors", festivethemes: "Festive Themes", offers: "Special Offers" };
   if (heading) heading.textContent = headings[categoryKey] || "Featured Products";
   if (!visibleProducts.length) {
-    grid.innerHTML = '<p class="col-span-full text-center text-purple-700 py-10">No products found in this category yet. Please check back soon!</p>';
+    grid.innerHTML = '<p class="col-span-full text-center text-[#80566A] py-10">No products found in this category yet. Please check back soon!</p>';
     for (const id of ["new-arrivals-section", "discount-section"]) document.getElementById(id)?.classList.add("hidden");
     return;
   }
@@ -157,7 +157,7 @@ function renderCart() {
     const p = productsById.get(item.id);
     if (!p) return "";
     return `<article class="border rounded-xl p-3">
-      <div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-sm text-purple-950">${escapeHtml(p.name)}</p><p class="text-xs text-gray-500">${money(p.discount_price > 0 && p.original_price > p.discount_price ? p.discount_price : p.price)} each${p.discount_price > 0 && p.original_price > p.discount_price ? ` · Sale (was ${money(p.original_price)})` : " · Price fixed"}</p></div>
+      <div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-sm text-[#533344]">${escapeHtml(p.name)}</p><p class="text-xs text-gray-500">${money(p.discount_price > 0 && p.original_price > p.discount_price ? p.discount_price : p.price)} each${p.discount_price > 0 && p.original_price > p.discount_price ? ` · Sale (was ${money(p.original_price)})` : " · Price fixed"}</p></div>
       <button type="button" data-remove="${escapeHtml(p.id)}" aria-label="Remove ${escapeHtml(p.name)}" class="text-red-600 px-2"><i class="fa-solid fa-trash"></i></button></div>
       <div class="flex items-center gap-3 mt-2"><button type="button" data-minus="${escapeHtml(p.id)}" class="border rounded w-8 h-8">−</button><span class="text-sm font-semibold">${item.qty}</span><button type="button" data-plus="${escapeHtml(p.id)}" class="border rounded w-8 h-8">+</button><span class="ml-auto font-semibold text-sm">${money(Number(p.discount_price > 0 && p.original_price > p.discount_price ? p.discount_price : p.price) * item.qty)}</span></div>
     </article>`;
@@ -236,11 +236,11 @@ async function loadCustomerGallery() {
     .eq("is_active", true).order("created_at", { ascending: false });
   if (error) {
     console.warn("Customer gallery:", error.message);
-    gallery.innerHTML = '<p class="col-span-full text-center text-sm text-purple-600 py-5">Our customer memories will be shared here soon.</p>';
+    gallery.innerHTML = '<p class="col-span-full text-center text-sm text-[#966B7D] py-5">Our customer memories will be shared here soon.</p>';
     return;
   }
   if (!data?.length) {
-    gallery.innerHTML = '<p class="col-span-full text-center text-sm text-purple-600 py-5">Our customer memories will be shared here soon. Stay tuned!</p>';
+    gallery.innerHTML = '<p class="col-span-full text-center text-sm text-[#966B7D] py-5">Our customer memories will be shared here soon. Stay tuned!</p>';
     return;
   }
   const cards = await Promise.all(data.map(async item => {
@@ -250,9 +250,9 @@ async function loadCustomerGallery() {
       ? `<video src="${url}" controls playsinline preload="metadata" class="w-full aspect-square object-cover bg-black"></video>`
       : `<img src="${url}" alt="Customer memory" loading="lazy" class="w-full aspect-square object-cover bg-white">`;
     const stars = item.rating ? `<p class="text-amber-500 text-sm">${"★".repeat(Number(item.rating))}${"☆".repeat(5 - Number(item.rating))}</p>` : "";
-    return `<article class="bg-white rounded-xl overflow-hidden border border-purple-100 shadow-sm">
-      <div class="relative">${media}<span class="absolute top-2 left-2 bg-purple-900/80 text-white text-[10px] px-2 py-1 rounded-full">${item.media_type?.startsWith("video/") ? "Customer Video" : "Customer Photo"}</span></div>
-      <div class="p-3 text-center">${stars}<p class="text-sm text-gray-700 mt-1">${escapeHtml(item.review_text || "")}</p><p class="text-xs text-purple-800 font-semibold mt-2">${escapeHtml(item.customer_name || "Our Happy Customer")}</p></div>
+    return `<article class="bg-white rounded-xl overflow-hidden border border-[#F1DDE4] shadow-sm">
+      <div class="relative">${media}<span class="absolute top-2 left-2 bg-[#63384B]/85 text-white text-[10px] px-2 py-1 rounded-full">${item.media_type?.startsWith("video/") ? "Customer Video" : "Customer Photo"}</span></div>
+      <div class="p-3 text-center">${stars}<p class="text-sm text-gray-700 mt-1">${escapeHtml(item.review_text || "")}</p><p class="text-xs text-[#75465A] font-semibold mt-2">${escapeHtml(item.customer_name || "Our Happy Customer")}</p></div>
     </article>`;
   }));
   gallery.innerHTML = cards.join("");
