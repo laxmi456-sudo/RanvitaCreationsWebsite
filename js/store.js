@@ -71,11 +71,18 @@ async function loadProducts() {
     grid.innerHTML = '<p class="col-span-full text-center text-purple-700 py-10">New handmade products are coming soon. Please check back shortly!</p>';
     return;
   }
-  const cards = await Promise.all(data.map(async p => productCard(p, await getImageUrl(p.image_path))));
-  grid.innerHTML = cards.join("");
-  grid.querySelectorAll("[data-add-cart]").forEach(button => button.addEventListener("click", () => {
-    addToCart(button.dataset.addCart);
-  }));
+  const cards = await Promise.all(data.map(async p => ({ product: p, html: productCard(p, await getImageUrl(p.image_path)) })));
+  grid.innerHTML = cards.map(x => x.html).join("");
+  const newItems = cards.filter(x => x.product.is_new_arrival);
+  const saleItems = cards.filter(x => Number(x.product.discount_price) > 0 && Number(x.product.original_price) > Number(x.product.discount_price));
+  const newSection = document.getElementById("new-arrivals-section");
+  const saleSection = document.getElementById("discount-section");
+  const newGrid = document.getElementById("new-arrivals-grid");
+  const saleGrid = document.getElementById("discount-grid");
+  if (newSection && newGrid) { newSection.classList.toggle("hidden", !newItems.length); newGrid.innerHTML = newItems.map(x => x.html).join(""); }
+  if (saleSection && saleGrid) { saleSection.classList.toggle("hidden", !saleItems.length); saleGrid.innerHTML = saleItems.map(x => x.html).join(""); }
+  for (const target of [grid, newGrid, saleGrid]) target?.querySelectorAll("[data-add-cart]").forEach(button => button.addEventListener("click", () => addToCart(button.dataset.addCart)));
+
 }
 function addToCart(id) {
   const product = productsById.get(id);
