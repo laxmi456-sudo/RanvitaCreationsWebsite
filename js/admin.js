@@ -11,7 +11,7 @@ const adminPanel = $("admin-panel");
 const loginMessage = $("login-message");
 const productMessage = $("product-message");
 const productsBox = $("admin-products");
-let editingProduct = null;
+let editingProduct = null;\nlet cropImage = null;\nlet cropZoom = 1;\nlet cropOffsetX = 0;\nlet cropOffsetY = 0;\nlet dragging = false;\nlet lastPointerX = 0;\nlet lastPointerY = 0;\nconst cropCanvas = $("image-canvas");\nconst cropContext = cropCanvas.getContext("2d");
 
 function showMessage(element, message, isError = false) {
   element.textContent = message;
@@ -22,6 +22,71 @@ function safe(value = "") {
   return String(value).replace(/[&<>"']/g, c => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   })[c]);
+}
+
+function drawCropPreview() {
+  if (!cropImage) return;
+  const size = cropCanvas.width;
+  cropContext.fillStyle = "#ffffff";
+  cropContext.fillRect(0, 0, size, size);
+  const scale = Math.min(size / cropImage.naturalWidth, size / cropImage.naturalHeight) * cropZoom;
+  const width = cropImage.naturalWidth * scale;
+  const height = cropImage.naturalHeight * scale;
+  cropContext.drawImage(cropImage, (size - width) / 2 + cropOffsetX, (size - height) / 2 + cropOffsetY, width, height);
+}
+$("product-image").addEventListener("change", () => {
+  const file = $("product-image").files[0];
+  if (!file) { cropImage = null; $("image-editor").classList.add("hidden"); return; }
+  if (!file.type.startsWith("image/")) {
+    showMessage(productMessage, "Please choose an image file.", true);
+    $("product-image").value = "";
+    return;
+  }
+  const imageUrl = URL.createObjectURL(file);
+  const image = new Image();
+  image.onload = () => {
+    cropImage = image;
+    cropZoom = 1; cropOffsetX = 0; cropOffsetY = 0;
+    $("image-zoom").value = "1";
+    $("image-editor").classList.remove("hidden");
+    drawCropPreview();
+    URL.revokeObjectURL(imageUrl);
+  };
+  image.onerror = () => {
+    URL.revokeObjectURL(imageUrl);
+    showMessage(productMessage, "Could not open this photo. Please choose another image.", true);
+  };
+  image.src = imageUrl;
+});
+$("image-zoom").addEventListener("input", event => {
+  cropZoom = Number(event.target.value);
+  drawCropPreview();
+});
+$("image-reset").addEventListener("click", () => {
+  cropZoom = 1; cropOffsetX = 0; cropOffsetY = 0;
+  $("image-zoom").value = "1";
+  drawCropPreview();
+});
+cropCanvas.addEventListener("pointerdown", event => {
+  if (!cropImage) return;
+  dragging = true; lastPointerX = event.clientX; lastPointerY = event.clientY;
+  cropCanvas.setPointerCapture(event.pointerId);
+});
+cropCanvas.addEventListener("pointermove", event => {
+  if (!dragging) return;
+  const rect = cropCanvas.getBoundingClientRect();
+  cropOffsetX += (event.clientX - lastPointerX) * cropCanvas.width / rect.width;
+  cropOffsetY += (event.clientY - lastPointerY) * cropCanvas.height / rect.height;
+  lastPointerX = event.clientX; lastPointerY = event.clientY;
+  drawCropPreview();
+});
+for (const eventName of ["pointerup", "pointercancel"]) {
+  cropCanvas.addEventListener(eventName, () => { dragging = false; });
+}
+function getAdjustedPhoto() {
+  return new Promise((resolve, reject) => {
+    cropCanvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Could not prepare the adjusted photo.")), "image/jpeg", 0.92);
+  });
 }
 
 async function checkSession() {
@@ -130,12 +195,12 @@ $("product-form").addEventListener("submit", async (event) => {
 
   try {
     if (file) {
-      if (!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
-      if (file.size > 5 * 1024 * 1024) throw new Error("Image must be 5 MB or smaller.");
-      const extension = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-      imagePath = `${user.id}/${crypto.randomUUID()}.${extension}`;
-      const { error: uploadError } = await supabase.storage.from("products").upload(imagePath, file, {
-        cacheControl: "3600", upsert: false, contentType: file.type
+      if (!cropImage) throw new Error("Please wait for the photo preview to finish loading.");
+      const adjustedPhoto = await getAdjustedPhoto();
+      if (adjustedPhoto.size > 5 * 1024 * 1024) throw new Error("Adjusted photo is larger than 5 MB.");
+      imagePath = `${user.id}/${crypto.randomUUID()}.jpg`;
+      const { error: uploadError } = await supabase.storage.from("products").upload(imagePath, adjustedPhoto, {
+        cacheControl: "3600", upsert: false, contentType: "image/jpeg"
       });
       if (uploadError) throw uploadError;
     }
