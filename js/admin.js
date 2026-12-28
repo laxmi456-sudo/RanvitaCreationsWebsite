@@ -137,7 +137,7 @@ $("logout").addEventListener("click", async () => {
 async function loadProducts() {
   productsBox.textContent = "Loading products...";
   const { data, error } = await supabase.from("products")
-    .select("id,name,price,category,is_active,image_path")
+    .select("id,name,description,price,category,is_active,image_path")
     .order("created_at", { ascending: false });
   if (error) {
     productsBox.textContent = error.message;
