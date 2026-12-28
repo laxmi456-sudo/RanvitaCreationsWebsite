@@ -91,11 +91,23 @@ async function loadProducts() {
   }
   productsById = new Map((data || []).map(p => [p.id, p]));
   renderCart();
-  if (!data?.length) {
-    grid.innerHTML = '<p class="col-span-full text-center text-purple-700 py-10">New handmade products are coming soon. Please check back shortly!</p>';
+  const requestedCategory = new URLSearchParams(window.location.search).get("category") || "all";
+  const categoryKey = requestedCategory.toLowerCase().replace(/[^a-z]/g, "");
+  const visibleProducts = (data || []).filter(product => {
+    const category = String(product.category || "").toLowerCase().replace(/[^a-z]/g, "");
+    if (categoryKey === "all" || !categoryKey) return true;
+    if (categoryKey === "bouquets") return category.includes("bouquet") || category.includes("flower");
+    if (categoryKey === "keychains") return category.includes("keychain") || (category.includes("key") && category.includes("chain"));
+    return category === categoryKey;
+  });
+  const heading = document.querySelector("#products h2");
+  if (heading) heading.textContent = categoryKey === "bouquets" ? "Bouquets" : categoryKey === "keychains" ? "Key Chains" : "Featured Products";
+  if (!visibleProducts.length) {
+    grid.innerHTML = '<p class="col-span-full text-center text-purple-700 py-10">No products found in this category yet. Please check back soon!</p>';
+    for (const id of ["new-arrivals-section", "discount-section"]) document.getElementById(id)?.classList.add("hidden");
     return;
   }
-  const cards = await Promise.all(data.map(async p => ({ product: p, html: productCard(p, await getImageUrl(p.image_path)) })));
+  const cards = await Promise.all(visibleProducts.map(async p => ({ product: p, html: productCard(p, await getImageUrl(p.image_path)) })));
   grid.innerHTML = cards.map(x => x.html).join("");
   const newItems = cards.filter(x => x.product.is_new_arrival);
   const saleItems = cards.filter(x => Number(x.product.discount_price) > 0 && Number(x.product.original_price) > Number(x.product.discount_price));
