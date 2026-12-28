@@ -12,6 +12,8 @@ const loginMessage = $("login-message");
 const productMessage = $("product-message");
 const productsBox = $("admin-products");
 let editingProduct = null;
+let editingCategory = null;
+let categoryRows = [];
 let cropImage = null;
 let cropZoom = 1;
 let cropOffsetX = 0;
@@ -104,6 +106,7 @@ async function checkSession() {
     loginPanel.classList.add("hidden");
     adminPanel.classList.remove("hidden");
     $("owner-email").textContent = session.user.email || "Owner account";
+    await loadCategories();
     await loadProducts();
     await loadGallery();
   } else {
@@ -129,6 +132,92 @@ $("login-form").addEventListener("submit", async (event) => {
   showMessage(loginMessage, "");
   await checkSession();
 });
+
+async function loadCategories() {
+  const box = $("admin-categories");
+  const select = $("product-category");
+  if (!box || !select) return;
+  box.textContent = "Loading categories...";
+  const { data, error } = await supabase.from("store_categories")
+    .select("id,name,sort_order,is_active").order("sort_order", { ascending: true }).order("name", { ascending: true });
+  if (error) {
+    box.textContent = error.message + " — Please run the category setup SQL in Supabase.";
+    select.innerHTML = '<option value="">Category setup required</option>';
+    return;
+  }
+  categoryRows = data || [];
+  const active = categoryRows.filter(c => c.is_active);
+  const previous = select.value;
+  select.innerHTML = '<option value="">Choose a category</option>' + active.map(c => `<option value="${safe(c.name)}">${safe(c.name)}</option>`).join("");
+  if (active.some(c => c.name === previous)) select.value = previous;
+  box.innerHTML = categoryRows.length ? categoryRows.map(c => `
+    <div class="flex flex-wrap items-center justify-between gap-2 border rounded-lg p-3">
+      <span class="font-medium text-sm">${safe(c.name)} ${c.is_active ? "" : '<span class="text-xs text-gray-400">(Hidden)</span>'}</span>
+      <div class="flex gap-2">
+        <button type="button" data-category-edit="${c.id}" class="text-xs border rounded-lg px-3 py-2">Rename</button>
+        <button type="button" data-category-toggle="${c.id}" data-active="${c.is_active}" class="text-xs border rounded-lg px-3 py-2">${c.is_active ? "Hide" : "Show"}</button>
+        <button type="button" data-category-delete="${c.id}" class="text-xs text-red-700 border border-red-200 rounded-lg px-3 py-2">Delete</button>
+      </div>
+    </div>`).join("") : '<p class="text-sm text-gray-500">No categories yet. Add your first category above.</p>';
+  box.querySelectorAll("[data-category-edit]").forEach(button => button.addEventListener("click", () => {
+    editingCategory = categoryRows.find(c => c.id === button.dataset.categoryEdit);
+    if (!editingCategory) return;
+    $("category-name").value = editingCategory.name;
+    $("save-category").textContent = "Save Rename";
+    $("cancel-category-edit").classList.remove("hidden");
+    $("category-name").focus();
+  }));
+  box.querySelectorAll("[data-category-toggle]").forEach(button => button.addEventListener("click", async () => {
+    const { error: updateError } = await supabase.from("store_categories")
+      .update({ is_active: button.dataset.active !== "true" }).eq("id", button.dataset.categoryToggle);
+    if (updateError) return showMessage($("category-message"), updateError.message, true);
+    await loadCategories();
+  }));
+  box.querySelectorAll("[data-category-delete]").forEach(button => button.addEventListener("click", async () => {
+    const category = categoryRows.find(c => c.id === button.dataset.categoryDelete);
+    if (!category || !confirm(`Delete category "${category.name}"? Products assigned to it keep their saved category text, but this category will disappear from the menu.`)) return;
+    const { error: deleteError } = await supabase.from("store_categories").delete().eq("id", category.id);
+    if (deleteError) return showMessage($("category-message"), deleteError.message, true);
+    if (editingCategory?.id === category.id) resetCategoryForm();
+    showMessage($("category-message"), "Category deleted.");
+    await loadCategories();
+  }));
+}
+function resetCategoryForm() {
+  editingCategory = null;
+  $("category-form").reset();
+  $("save-category").textContent = "Add Category";
+  $("cancel-category-edit").classList.add("hidden");
+}
+$("category-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const name = $("category-name").value.trim().replace(/\s+/g, " ");
+  if (!name) return;
+  const button = $("save-category");
+  button.disabled = true;
+  try {
+    if (editingCategory) {
+      const oldName = editingCategory.name;
+      const { error: productsError } = await supabase.from("products").update({ category: name }).eq("category", oldName);
+      if (productsError) throw productsError;
+      const { error } = await supabase.from("store_categories").update({ name }).eq("id", editingCategory.id);
+      if (error) throw error;
+      showMessage($("category-message"), "Category renamed and assigned products updated.");
+    } else {
+      const { error } = await supabase.from("store_categories").insert({ name, is_active: true });
+      if (error) throw error;
+      showMessage($("category-message"), "Category added. It is available in the product form and website menu.");
+    }
+    resetCategoryForm();
+    await loadCategories();
+    await loadProducts();
+  } catch (error) {
+    showMessage($("category-message"), error.message || "Could not save category.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+$("cancel-category-edit")?.addEventListener("click", resetCategoryForm);
 
 const GALLERY_BUCKET = "customer-gallery";
 const galleryMessage = $("gallery-message");
