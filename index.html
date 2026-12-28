@@ -301,6 +301,34 @@
         </div>
     </footer>
 
+
+    <!-- Shopping cart drawer -->
+    <div id="cart-drawer" class="hidden fixed inset-0 z-[70]">
+      <button id="cart-backdrop" class="absolute inset-0 bg-black/50" aria-label="Close cart"></button>
+      <section class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl overflow-y-auto p-5" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+        <div class="flex justify-between items-center border-b pb-3">
+          <h2 id="cart-title" class="text-xl font-bold text-purple-900">Your Cart</h2>
+          <button id="close-cart" class="text-2xl text-gray-500" aria-label="Close">&times;</button>
+        </div>
+        <div id="cart-items" class="py-4 space-y-3"><p class="text-gray-500 text-sm">Your cart is empty.</p></div>
+        <div class="border-t pt-4">
+          <div class="flex justify-between font-bold text-purple-900 text-lg"><span>Estimated Total</span><span id="cart-total">₹0</span></div>
+          <p class="text-xs text-gray-500 mt-1">Delivery charges, if any, will be confirmed by us.</p>
+        </div>
+        <form id="order-form" class="mt-5 space-y-3">
+          <h3 class="font-bold text-purple-900">Delivery & Contact Details</h3>
+          <label class="block text-sm">Your name *<input id="customer-name" required maxlength="80" class="mt-1 w-full border rounded-lg p-3" placeholder="Enter your name"></label>
+          <label class="block text-sm">Phone number *<input id="customer-phone" required type="tel" inputmode="tel" pattern="[+]?[0-9\\s-]{10,15}" class="mt-1 w-full border rounded-lg p-3" placeholder="Your contact number"></label>
+          <label class="block text-sm">Preferred dispatch date<input id="dispatch-date" type="date" class="mt-1 w-full border rounded-lg p-3"></label>
+          <label class="block text-sm">Delivery city / location *<input id="delivery-location" required maxlength="120" class="mt-1 w-full border rounded-lg p-3" placeholder="City, area"></label>
+          <label class="block text-sm">Customization notes (optional)<textarea id="custom-notes" rows="3" maxlength="600" class="mt-1 w-full border rounded-lg p-3" placeholder="Name, colour, special requests..."></textarea></label>
+          <button id="send-order" type="submit" class="w-full bg-[#25D366] hover:bg-[#1ebd5a] text-white rounded-lg py-3 font-bold"><i class="fa-brands fa-whatsapp mr-2"></i>Send Order on WhatsApp</button>
+          <p class="text-xs text-gray-500">Your WhatsApp app will open with the order details ready to send. Your order is not confirmed until we reply.</p>
+          <p id="order-message" role="status" class="text-sm text-red-700"></p>
+        </form>
+      </section>
+    </div>
+
     <!-- FLOATING WHATSAPP BUTTON -->
     <a href="https://wa.me/919391796645?text=Hello%20Ranvita%20Creations!%20I%20have%20an%20inquiry." 
        target="_blank" 
