@@ -146,8 +146,9 @@ $("product-form").addEventListener("submit", async (event) => {
       price: Number($("product-price").value),
       category: $("product-category").value,
       image_path: imagePath || editingProduct?.image_path || null,
-      is_active: true
+      is_active: editingProduct ? editingProduct.is_active : true
     };
+    const wasEditing = Boolean(editingProduct);
     const query = editingProduct
       ? supabase.from("products").update(product).eq("id", editingProduct.id)
       : supabase.from("products").insert(product);
@@ -160,7 +161,7 @@ $("product-form").addEventListener("submit", async (event) => {
       await supabase.storage.from("products").remove([editingProduct.image_path]);
     }
     resetProductForm();
-    showMessage(productMessage, editingProduct ? "Product updated successfully." : "Product saved successfully.");
+    showMessage(productMessage, wasEditing ? "Product updated successfully." : "Product saved successfully.");
     await loadProducts();
   } catch (error) {
     showMessage(productMessage, error.message || "Could not save product.", true);
