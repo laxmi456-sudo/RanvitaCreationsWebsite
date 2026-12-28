@@ -40,8 +40,8 @@ function productCard(product, imageUrl) {
   const category = escapeHtml(product.category || "Handmade");
   const price = money(product.price);
   const image = imageUrl
-    ? `<img src="${imageUrl}" alt="${name}" class="w-full h-40 sm:h-48 object-contain bg-white" loading="lazy">`
-    : `<div class="w-full h-40 sm:h-48 flex items-center justify-center bg-purple-100 text-purple-500"><i class="fa-solid fa-gift text-4xl"></i></div>`;
+    ? `<div class="w-full h-48 sm:h-56 flex items-center justify-center bg-white"><img src="${imageUrl}" alt="${name}" class="max-w-full max-h-full w-auto h-auto object-contain" loading="lazy"></div>`
+    : `<div class="w-full h-48 sm:h-56 flex items-center justify-center bg-purple-100 text-purple-500"><i class="fa-solid fa-gift text-4xl"></i></div>`;
   return `
     <article class="bg-white rounded-xl shadow-md overflow-hidden border border-purple-100 flex flex-col hover:shadow-xl transition-shadow">
       <div class="relative overflow-hidden">${image}<span class="absolute top-2 right-2 bg-purple-800/85 text-white text-[10px] px-2 py-1 rounded-full">${category}</span></div>
