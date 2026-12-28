@@ -79,6 +79,16 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeProductImage();
 });
 
+async function loadStoreCategories() {
+  const { data, error } = await supabase.from("store_categories")
+    .select("name").eq("is_active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
+  if (error) { console.warn("Store categories:", error.message); return; }
+  const links = (data || []).map(item => ({ name: String(item.name || "").trim(), href: `index.html?category=${encodeURIComponent(String(item.name || "").trim())}#products` }));
+  const desktop = document.getElementById("dynamic-category-links");
+  const mobile = document.getElementById("mobile-category-links");
+  if (desktop) desktop.innerHTML = links.map(x => `<a href="${escapeHtml(x.href)}" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">${escapeHtml(x.name)}</a>`).join("");
+  if (mobile) mobile.innerHTML = links.map(x => `<a href="${escapeHtml(x.href)}" class="block px-3 py-2 rounded-md text-[#FBE8EF] hover:text-white hover:bg-[#9B4B6A]">${escapeHtml(x.name)}</a>`).join("");
+}
 async function loadProducts() {
   if (!grid) return;
   const { data, error } = await supabase.from("products")
