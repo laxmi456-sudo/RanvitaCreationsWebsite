@@ -58,90 +58,115 @@
         .banner-glow {
             filter: drop-shadow(0 10px 15px rgba(92, 46, 130, 0.15));
         }
+
+        /* Ranvita Creations — elegant rose & warm ivory finish */
+        :root { color-scheme: light; }
+        html { scroll-padding-top: 5.5rem; }
+        body { background: #FFFAF8 !important; }
+        header { background: #A65373 !important; }
+        #mobile-menu { background: #87405A !important; }
+        #mobile-menu a { border-radius: 0.65rem; }
+        #mobile-menu a:active { background: #74364F !important; }
+        footer { background: #A65373 !important; }
+        .hero img { display: block; width: 100%; height: auto; }
+        @media (max-width: 639px) {
+          header > div:first-child { padding-left: 0.85rem; padding-right: 0.85rem; }
+          header .ml-auto { margin-left: auto !important; }
+          header .ml-auto a, header .ml-auto button { width: 2.65rem; height: 2.65rem; }
+          #products { margin-top: 1.75rem; padding-left: 0.85rem; padding-right: 0.85rem; }
+          #products > div:first-child { margin-bottom: 1.25rem; }
+          #products h2 { letter-spacing: -0.025em; }
+          #product-grid, #new-arrivals-grid, #discount-grid { gap: 0.7rem; }
+          #customer-love { margin-left: 0.85rem; margin-right: 0.85rem; padding: 1rem; }
+          .whatsapp { right: 0.85rem !important; bottom: 0.85rem !important; }
+        }
+        @media (min-width: 640px) and (max-width: 1279px) {
+          #mobile-menu { display: none; }
+        }
     </style>
 </head>
-<body class="bg-[#F8F4FF] text-gray-800 antialiased font-sans selection:bg-purple-200 selection:text-purple-900 min-h-screen flex flex-col">
+<body class="bg-[#FFFAF8] text-gray-800 antialiased font-sans selection:bg-[#F0D7E0] selection:text-[#63384B] min-h-screen flex flex-col">
 
     <!-- TOP NAVIGATION HEADER -->
-    <header class="sticky top-0 z-40 bg-[#c2185b] text-white shadow-md transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 min-h-[5.5rem] flex items-center justify-between gap-4">
+    <header class="sticky top-0 z-40 bg-[#A65373] text-white shadow-md transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 min-h-[4.25rem] sm:min-h-[5rem] flex items-center justify-between gap-3">
             
             <!-- Separate brand logo/text removed; branding is included in the banner image. -->
 
             <!-- Desktop Navigation Links -->
-            <nav class="hidden md:flex items-center space-x-6 text-sm font-medium">
-                <a href="index.html" class="text-white hover:text-pink-100 transition-colors border-b-2 border-pink-200 pb-0.5 font-semibold">Home</a>
-                <a href="#products" class="text-pink-50 hover:text-pink-100 transition-colors">Products</a>
-                <a href="index.html?category=Bouquets#products" class="text-pink-50 hover:text-pink-100 transition-colors">Bouquets</a>
-                <a href="index.html?category=Key%20Chains#products" class="text-pink-50 hover:text-pink-100 transition-colors">Key Chains</a>
-                <a href="index.html?category=Home%20Decors#products" class="text-pink-50 hover:text-pink-100 transition-colors">Home Decors</a>
-                <a href="index.html?category=Customized%20Gift#products" class="text-pink-50 hover:text-pink-100 transition-colors">Customized Gift</a>
-                <a href="index.html?category=Offers#products" class="text-pink-50 hover:text-pink-100 transition-colors">Offers</a>
-                <a href="#customer-love" class="text-pink-50 hover:text-pink-100 transition-colors">Gallery</a>
-                <a href="#about" class="text-pink-50 hover:text-pink-100 transition-colors">About Us</a>
-                <a href="https://wa.me/919391796645" class="text-pink-50 hover:text-pink-100 transition-colors">Contact</a>
+            <nav class="hidden xl:flex flex-1 items-center justify-center gap-4 whitespace-nowrap text-xs 2xl:text-sm font-semibold">
+                <a href="index.html" class="text-white hover:text-[#FBE8EF] transition-colors border-b-2 border-pink-200 pb-0.5 font-semibold">Home</a>
+                <a href="#products" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">Products</a>
+                <a href="index.html?category=Bouquets#products" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">Bouquets</a>
+                <a href="index.html?category=Key%20Chains#products" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">Key Chains</a>
+                <a href="index.html?category=Home%20Decors#products" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">Home Decors</a>
+                <a href="index.html?category=Customized%20Gift#products" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">Customized Gift</a>
+                <a href="index.html?category=Offers#products" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">Offers</a>
+                <a href="#customer-love" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">Gallery</a>
+                <a href="#about" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">About Us</a>
+                <a href="https://wa.me/919391796645" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">Contact</a>
             </nav>
 
         <!-- Social & Cart Icons (In Top Header Bar for Clear Visibility) -->
-            <div class="flex items-center space-x-4 shrink-0">
-                <a href="https://instagram.com/ranvita_creations" target="_blank" aria-label="Instagram" class="text-pink-50 hover:text-pink-100 transition-colors p-2 rounded-full hover:bg-pink-700/60 flex items-center justify-center">
+            <div class="ml-auto flex items-center justify-end gap-2 sm:gap-3 shrink-0">
+                <a href="https://instagram.com/ranvita_creations" target="_blank" aria-label="Instagram" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors p-2 rounded-full hover:bg-[#9B4B6A]/60 flex items-center justify-center">
                     <i class="fa-brands fa-instagram text-2xl"></i>
                 </a>
-                <button onclick="toggleCartDrawer()" class="relative p-2 text-pink-50 hover:text-pink-100 transition-colors hover:bg-pink-700/60 rounded-full flex items-center justify-center" aria-label="Shopping Cart">
+                <button onclick="toggleCartDrawer()" class="relative p-2 text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors hover:bg-[#9B4B6A]/60 rounded-full flex items-center justify-center" aria-label="Shopping Cart">
                     <i class="fa-solid fa-bag-shopping text-2xl"></i>
-                    <span id="cart-badge" class="absolute -top-1 -right-1 bg-pink-500 text-white text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-[#c2185b]">0</span>
+                    <span id="cart-badge" class="absolute -top-1 -right-1 bg-[#D18AA5] text-white text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-[#A65373]">0</span>
                 </button>
                 
                 <!-- Mobile Menu Button -->
-                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden text-white p-2 hover:bg-pink-700/60 rounded-lg focus:outline-none" aria-label="Toggle Navigation Menu">
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="xl:hidden text-white p-2 hover:bg-[#9B4B6A]/60 rounded-lg focus:outline-none" aria-label="Toggle Navigation Menu">
                     <i class="fa-solid fa-bars text-2xl"></i>
                 </button>
             </div>
         </div>
 
         <!-- CONTACT & ACTION SUB-HEADER BAR (Placed directly below navigation links) -->
-        <div class="bg-[#ad1457] border-t border-pink-200/40 py-2.5 px-4 sm:px-8 text-xs sm:text-sm">
+        <div class="hidden sm:block bg-[#8F405F] border-t border-white/20 py-2.5 px-4 sm:px-8 text-xs sm:text-sm">
             <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-3">
                 <div class="flex items-center flex-wrap gap-3 sm:gap-5">
-                    <a href="https://instagram.com/ranvita_creations" target="_blank" class="flex items-center gap-1.5 text-pink-50 hover:text-white transition-colors font-medium">
-                        <i class="fa-brands fa-instagram text-base text-pink-100"></i>
+                    <a href="https://instagram.com/ranvita_creations" target="_blank" class="flex items-center gap-1.5 text-[#FFF7F8] hover:text-white transition-colors font-medium">
+                        <i class="fa-brands fa-instagram text-base text-[#FBE8EF]"></i>
                         <span>@ranvita_creations</span>
                     </a>
-                    <span class="text-pink-200/60 hidden sm:inline">|</span>
-                    <a href="tel:+919391796645" class="flex items-center gap-1.5 text-pink-50 hover:text-pink-100 transition-colors font-medium">
-                        <i class="fa-solid fa-phone text-xs sm:text-sm text-pink-200"></i>
+                    <span class="text-[#EAC5D2]/60 hidden sm:inline">|</span>
+                    <a href="tel:+919391796645" class="flex items-center gap-1.5 text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors font-medium">
+                        <i class="fa-solid fa-phone text-xs sm:text-sm text-[#EAC5D2]"></i>
                         <span>+91 93917 96645</span>
                     </a>
-                    <span class="text-pink-200/60 hidden sm:inline">|</span>
-                    <a href="https://wa.me/919391796645?text=Hello%20Ranvita%20Creations!%20I%20would%20like%20to%20order." target="_blank" class="flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 font-semibold transition-colors bg-pink-800/80 hover:bg-pink-900 px-3 py-1 rounded-full border border-emerald-400/40 shadow-sm">
+                    <span class="text-[#EAC5D2]/60 hidden sm:inline">|</span>
+                    <a href="https://wa.me/919391796645?text=Hello%20Ranvita%20Creations!%20I%20would%20like%20to%20order." target="_blank" class="flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 font-semibold transition-colors bg-[#74364F] hover:bg-[#633047] px-3 py-1 rounded-full border border-emerald-400/40 shadow-sm">
                         <i class="fa-brands fa-whatsapp text-base"></i>
                         <span>Order on WhatsApp</span>
                     </a>
                 </div>
-                <div class="hidden lg:block font-cursive text-base text-pink-100">
-                    Thank you for supporting handmade <span class="text-pink-100">♡</span>
+                <div class="hidden lg:block font-cursive text-base text-[#FBE8EF]">
+                    Thank you for supporting handmade <span class="text-[#FBE8EF]">♡</span>
                 </div>
             </div>
         </div>
 
         <!-- Mobile Navigation Drawer -->
-        <div id="mobile-menu" class="hidden md:hidden bg-[#b01555] border-t border-purple-700 px-4 pt-3 pb-4 space-y-2">
-            <a href="index.html" class="block px-3 py-2 rounded-md text-white font-medium bg-pink-700">Home</a>
-            <a href="#products" class="block px-3 py-2 rounded-md text-pink-100 hover:text-white hover:bg-pink-700">Products</a>
-            <a href="index.html?category=Bouquets#products" class="block px-3 py-2 rounded-md text-pink-100 hover:text-white hover:bg-pink-700">Bouquets</a>
-            <a href="index.html?category=Key%20Chains#products" class="block px-3 py-2 rounded-md text-pink-100 hover:text-white hover:bg-pink-700">Key Chains</a>
-            <a href="index.html?category=Home%20Decors#products" class="block px-3 py-2 rounded-md text-pink-100 hover:text-white hover:bg-pink-700">Home Decors</a>
-            <a href="index.html?category=Customized%20Gift#products" class="block px-3 py-2 rounded-md text-pink-100 hover:text-white hover:bg-pink-700">Customized Gift</a>
-            <a href="index.html?category=Offers#products" class="block px-3 py-2 rounded-md text-pink-100 hover:text-white hover:bg-pink-700">Offers</a>
-            <a href="#customer-love" class="block px-3 py-2 rounded-md text-pink-100 hover:text-white hover:bg-pink-700">Gallery</a>
-            <a href="#about" class="block px-3 py-2 rounded-md text-pink-100 hover:text-white hover:bg-pink-700">About Us</a>
-            <a href="https://wa.me/919391796645" class="block px-3 py-2 rounded-md text-pink-100 hover:text-white hover:bg-pink-700">Contact</a>
+        <div id="mobile-menu" class="hidden xl:hidden bg-[#87405A] border-t border-white/20 px-4 pt-3 pb-4 space-y-2">
+            <a href="index.html" class="block px-3 py-2 rounded-md text-white font-medium bg-[#9B4B6A]">Home</a>
+            <a href="#products" class="block px-3 py-2 rounded-md text-[#FBE8EF] hover:text-white hover:bg-[#9B4B6A]">Products</a>
+            <a href="index.html?category=Bouquets#products" class="block px-3 py-2 rounded-md text-[#FBE8EF] hover:text-white hover:bg-[#9B4B6A]">Bouquets</a>
+            <a href="index.html?category=Key%20Chains#products" class="block px-3 py-2 rounded-md text-[#FBE8EF] hover:text-white hover:bg-[#9B4B6A]">Key Chains</a>
+            <a href="index.html?category=Home%20Decors#products" class="block px-3 py-2 rounded-md text-[#FBE8EF] hover:text-white hover:bg-[#9B4B6A]">Home Decors</a>
+            <a href="index.html?category=Customized%20Gift#products" class="block px-3 py-2 rounded-md text-[#FBE8EF] hover:text-white hover:bg-[#9B4B6A]">Customized Gift</a>
+            <a href="index.html?category=Offers#products" class="block px-3 py-2 rounded-md text-[#FBE8EF] hover:text-white hover:bg-[#9B4B6A]">Offers</a>
+            <a href="#customer-love" class="block px-3 py-2 rounded-md text-[#FBE8EF] hover:text-white hover:bg-[#9B4B6A]">Gallery</a>
+            <a href="#about" class="block px-3 py-2 rounded-md text-[#FBE8EF] hover:text-white hover:bg-[#9B4B6A]">About Us</a>
+            <a href="https://wa.me/919391796645" class="block px-3 py-2 rounded-md text-[#FBE8EF] hover:text-white hover:bg-[#9B4B6A]">Contact</a>
         </div>
     </header>
 
     <!-- HERO BANNER SECTION -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-6">
-        <section class="hero relative rounded-2xl overflow-hidden shadow-2xl border border-purple-200 bg-white group">
+        <section class="hero relative sm:rounded-2xl overflow-hidden shadow-sm sm:shadow-md border-0 sm:border border-[#E9CFD9] bg-white group">
             
             <!-- Exact Match Hero Banner Container -->
             <div class="relative w-full overflow-hidden">
@@ -159,10 +184,10 @@
         <section id="products" class="mt-10 sm:mt-12">
             <!-- Section Title Decorative Header -->
             <div class="text-center mb-8">
-                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-purple-900 inline-block relative">
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-[#63384B] inline-block relative">
                     Featured Products
                 </h2>
-                <div class="flex items-center justify-center gap-2 mt-1 text-purple-400">
+                <div class="flex items-center justify-center gap-2 mt-1 text-[#B9899C]">
                     <span class="w-12 h-px bg-purple-300"></span>
                     <span class="text-xs text-pink-400">♥</span>
                     <span class="w-12 h-px bg-purple-300"></span>
@@ -170,14 +195,14 @@
             </div>
 
             <!-- Products are loaded from Supabase -->
-            <p class="text-center text-sm text-purple-800 bg-purple-50 border border-purple-100 rounded-xl px-4 py-3 mb-4">✨ <strong>Bulk Orders:</strong> Order in larger quantities and get special discounted prices. Contact us for a bulk order quote.</p>
-            <div id="new-arrivals-section" class="mb-8 hidden"><h3 class="text-xl font-bold text-purple-900 mb-3">✨ New Arrivals</h3><div id="new-arrivals-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div></div>
+            <p class="text-center text-sm text-[#75465A] bg-[#FFF5F7] border border-[#F1DDE4] rounded-xl px-4 py-3 mb-4">✨ <strong>Bulk Orders:</strong> Order in larger quantities and get special discounted prices. Contact us for a bulk order quote.</p>
+            <div id="new-arrivals-section" class="mb-8 hidden"><h3 class="text-xl font-bold text-[#63384B] mb-3">✨ New Arrivals</h3><div id="new-arrivals-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div></div>
             <div id="discount-section" class="mb-8 hidden"><h3 class="text-xl font-bold text-pink-700 mb-3">🏷️ Discount Products</h3><div id="discount-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div></div>
-            <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4" aria-live="polite"><p class="col-span-full text-center text-purple-700 py-10">Loading handmade products...</p></div>
+            <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4" aria-live="polite"><p class="col-span-full text-center text-[#80566A] py-10">Loading handmade products...</p></div>
 
             <!-- View All Products CTA Button -->
             <div class="text-center mt-8">
-                <a href="index.html?category=all#products" class="inline-block bg-[#8E7CC3] hover:bg-[#6A5ACD] text-white font-medium text-sm px-6 py-2.5 rounded-full shadow-md hover:shadow-lg transition-all duration-300">
+                <a href="index.html?category=all#products" class="inline-block bg-[#B97891] hover:bg-[#87405A] text-white font-medium text-sm px-6 py-2.5 rounded-full shadow-md hover:shadow-lg transition-all duration-300">
                     View All Products
                 </a>
             </div>
@@ -185,103 +210,103 @@
 
 
         <!-- CUSTOMER REVIEWS & MEMORIES GALLERY -->
-        <section id="customer-love" class="mt-12 rounded-2xl border border-purple-200 bg-gradient-to-br from-white via-purple-50 to-pink-50 p-5 sm:p-8 shadow-sm">
+        <section id="customer-love" class="mt-12 rounded-2xl border border-[#E9CFD9] bg-gradient-to-br from-white via-purple-50 to-pink-50 p-5 sm:p-8 shadow-sm">
             <div class="text-center mb-7">
                 <p class="text-sm font-semibold tracking-widest text-pink-600">💜 CUSTOMER LOVE 💜</p>
-                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-purple-900 mt-2">Happy Moments, Happy Customers!</h2>
-                <p class="text-sm text-purple-700 mt-2">Real smiles, lovely memories and kind words shared by our customers.</p>
-                <div class="flex items-center justify-center gap-2 mt-3 text-purple-400"><span class="w-12 h-px bg-purple-300"></span><span>♥</span><span class="w-12 h-px bg-purple-300"></span></div>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-[#63384B] mt-2">Happy Moments, Happy Customers!</h2>
+                <p class="text-sm text-[#80566A] mt-2">Real smiles, lovely memories and kind words shared by our customers.</p>
+                <div class="flex items-center justify-center gap-2 mt-3 text-[#B9899C]"><span class="w-12 h-px bg-purple-300"></span><span>♥</span><span class="w-12 h-px bg-purple-300"></span></div>
             </div>
             <div id="customer-gallery-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                <p class="col-span-full text-center text-sm text-purple-600 py-5">Customer memories will appear here soon.</p>
+                <p class="col-span-full text-center text-sm text-[#966B7D] py-5">Customer memories will appear here soon.</p>
             </div>
         </section>
 
         <!-- VALUE PROPOSITION BAR -->
-        <section class="mt-12 bg-[#f3e8ff]/60 border border-purple-200 rounded-2xl p-6 shadow-sm">
+        <section class="mt-12 bg-[#f3e8ff]/60 border border-[#E9CFD9] rounded-2xl p-6 shadow-sm">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
                 <!-- Service 1 -->
                 <div class="flex flex-col items-center p-2">
-                    <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-[#5c2e82] mb-3 text-xl">
+                    <div class="w-12 h-12 rounded-full bg-[#F8E8EE] flex items-center justify-center text-[#5c2e82] mb-3 text-xl">
                         <i class="fa-regular fa-heart"></i>
                     </div>
-                    <h4 class="font-bold text-xs sm:text-sm text-purple-950">Handmade with Love</h4>
-                    <p class="text-[11px] sm:text-xs text-purple-700 mt-1">Every product is crafted with utmost care & passion</p>
+                    <h4 class="font-bold text-xs sm:text-sm text-[#533344]">Handmade with Love</h4>
+                    <p class="text-[11px] sm:text-xs text-[#80566A] mt-1">Every product is crafted with utmost care & passion</p>
                 </div>
                 <!-- Service 2 -->
                 <div class="flex flex-col items-center p-2">
-                    <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-[#5c2e82] mb-3 text-xl">
+                    <div class="w-12 h-12 rounded-full bg-[#F8E8EE] flex items-center justify-center text-[#5c2e82] mb-3 text-xl">
                         <i class="fa-solid fa-gift"></i>
                     </div>
-                    <h4 class="font-bold text-xs sm:text-sm text-purple-950">Custom Made</h4>
-                    <p class="text-[11px] sm:text-xs text-purple-700 mt-1">Personalized handcrafted gifts tailored just for you</p>
+                    <h4 class="font-bold text-xs sm:text-sm text-[#533344]">Custom Made</h4>
+                    <p class="text-[11px] sm:text-xs text-[#80566A] mt-1">Personalized handcrafted gifts tailored just for you</p>
                 </div>
                 <!-- Service 3 -->
                 <div class="flex flex-col items-center p-2">
-                    <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-[#5c2e82] mb-3 text-xl">
+                    <div class="w-12 h-12 rounded-full bg-[#F8E8EE] flex items-center justify-center text-[#5c2e82] mb-3 text-xl">
                         <i class="fa-solid fa-award"></i>
                     </div>
-                    <h4 class="font-bold text-xs sm:text-sm text-purple-950">Premium Quality</h4>
-                    <p class="text-[11px] sm:text-xs text-purple-700 mt-1">We use durable, high-grade soft materials</p>
+                    <h4 class="font-bold text-xs sm:text-sm text-[#533344]">Premium Quality</h4>
+                    <p class="text-[11px] sm:text-xs text-[#80566A] mt-1">We use durable, high-grade soft materials</p>
                 </div>
                 <!-- Service 4 -->
                 <div class="flex flex-col items-center p-2">
-                    <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-[#5c2e82] mb-3 text-xl">
+                    <div class="w-12 h-12 rounded-full bg-[#F8E8EE] flex items-center justify-center text-[#5c2e82] mb-3 text-xl">
                         <i class="fa-solid fa-truck-fast"></i>
                     </div>
-                    <h4 class="font-bold text-xs sm:text-sm text-purple-950">Safe & Secure Delivery</h4>
-                    <p class="text-[11px] sm:text-xs text-purple-700 mt-1">Secure protective packaging and timely shipping</p>
+                    <h4 class="font-bold text-xs sm:text-sm text-[#533344]">Safe & Secure Delivery</h4>
+                    <p class="text-[11px] sm:text-xs text-[#80566A] mt-1">Secure protective packaging and timely shipping</p>
                 </div>
             </div>
         </section>
 
         <!-- ABOUT SECTION -->
-        <section id="about" class="about my-12 bg-white rounded-2xl p-6 sm:p-10 border border-purple-100 shadow-sm text-center max-w-4xl mx-auto">
-            <h2 class="text-2xl sm:text-3xl font-serif font-bold text-[#6A5ACD] mb-4">About Ranvita Creations</h2>
+        <section id="about" class="about my-12 bg-white rounded-2xl p-6 sm:p-10 border border-[#F1DDE4] shadow-sm text-center max-w-4xl mx-auto">
+            <h2 class="text-2xl sm:text-3xl font-serif font-bold text-[#87405A] mb-4">About Ranvita Creations</h2>
             <p class="text-gray-600 leading-relaxed text-sm sm:text-base max-w-2xl mx-auto">
-                Welcome to <strong class="text-purple-900">Ranvita Creations</strong>! We specialize in crafting beautiful handmade pipe cleaner flower bouquets, customized initial keychains, and personalized aesthetic gift boxes for every special occasion. Every single product is handcrafted with love, creativity, and extreme attention to detail.
+                Welcome to <strong class="text-[#63384B]">Ranvita Creations</strong>! We specialize in crafting beautiful handmade pipe cleaner flower bouquets, customized initial keychains, and personalized aesthetic gift boxes for every special occasion. Every single product is handcrafted with love, creativity, and extreme attention to detail.
             </p>
         </section>
 
     </main>
 
     <!-- FOOTER -->
-    <footer class="bg-[#c2185b] text-white pt-10 pb-6 border-t border-purple-900 mt-auto">
+    <footer class="bg-[#A65373] text-white pt-10 pb-6 border-t border-[#63384B] mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-purple-700/60 text-center md:text-left">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-white/20 text-center md:text-left">
                 
                 <!-- Col 1: About Brand -->
                 <div>
                     <div class="mb-3">
                         <h2 class="font-serif text-xl font-bold">Ranvita Creations</h2>
                     </div>
-                    <p class="text-pink-100 text-xs leading-relaxed">
+                    <p class="text-[#FBE8EF] text-xs leading-relaxed">
                         Handmade gifts crafted with love. Elegant pipe cleaner flowers, custom name keychains, and unique celebration boxes.
                     </p>
                 </div>
 
                 <!-- Col 2: Quick Links -->
                 <div>
-                    <h3 class="text-sm font-semibold text-pink-100 uppercase tracking-wider mb-3">Quick Links</h3>
+                    <h3 class="text-sm font-semibold text-[#FBE8EF] uppercase tracking-wider mb-3">Quick Links</h3>
                     <ul class="space-y-2 text-xs">
-                        <li><a href="index.html" class="hover:text-pink-100 transition-colors">Home Page</a></li>
-                        <li><a href="#products" class="hover:text-pink-100 transition-colors">Products</a></li>
-                        <li><a href="index.html?category=Bouquets#products" class="hover:text-pink-100 transition-colors">Pipe Flower Bouquets</a></li>
-                        <li><a href="index.html?category=Key%20Chains#products" class="hover:text-pink-100 transition-colors">Custom Key Chains</a></li>
-                <a href="index.html?category=Home%20Decors#products" class="text-pink-50 hover:text-pink-100 transition-colors">Home Decors</a>
-                <a href="index.html?category=Customized%20Gift#products" class="text-pink-50 hover:text-pink-100 transition-colors">Customized Gift</a>
-                <a href="index.html?category=Offers#products" class="text-pink-50 hover:text-pink-100 transition-colors">Offers</a>
-                        <li><a href="#customer-love" class="hover:text-pink-100 transition-colors">Product Gallery</a></li>
-                        <li><a href="https://wa.me/919391796645" class="hover:text-pink-100 transition-colors">Contact Us</a></li>
+                        <li><a href="index.html" class="hover:text-[#FBE8EF] transition-colors">Home Page</a></li>
+                        <li><a href="#products" class="hover:text-[#FBE8EF] transition-colors">Products</a></li>
+                        <li><a href="index.html?category=Bouquets#products" class="hover:text-[#FBE8EF] transition-colors">Pipe Flower Bouquets</a></li>
+                        <li><a href="index.html?category=Key%20Chains#products" class="hover:text-[#FBE8EF] transition-colors">Custom Key Chains</a></li>
+                <a href="index.html?category=Home%20Decors#products" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">Home Decors</a>
+                <a href="index.html?category=Customized%20Gift#products" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">Customized Gift</a>
+                <a href="index.html?category=Offers#products" class="text-[#FFF7F8] hover:text-[#FBE8EF] transition-colors">Offers</a>
+                        <li><a href="#customer-love" class="hover:text-[#FBE8EF] transition-colors">Product Gallery</a></li>
+                        <li><a href="https://wa.me/919391796645" class="hover:text-[#FBE8EF] transition-colors">Contact Us</a></li>
                     </ul>
                 </div>
 
                 <!-- Col 3: Contact Info -->
                 <div>
-                    <h3 class="text-sm font-semibold text-pink-100 uppercase tracking-wider mb-3">Get in Touch</h3>
-                    <ul class="space-y-2 text-xs text-pink-50">
+                    <h3 class="text-sm font-semibold text-[#FBE8EF] uppercase tracking-wider mb-3">Get in Touch</h3>
+                    <ul class="space-y-2 text-xs text-[#FFF7F8]">
                         <li class="flex items-center justify-center md:justify-start gap-2">
-                            <i class="fa-solid fa-envelope text-pink-100"></i>
+                            <i class="fa-solid fa-envelope text-[#FBE8EF]"></i>
                             <a href="mailto:keerthimuchipalli@gmail.com" class="hover:underline">keerthimuchipalli@gmail.com</a>
                         </li>
                         <li class="flex items-center justify-center md:justify-start gap-2">
@@ -289,7 +314,7 @@
                             <a href="https://wa.me/919391796645" target="_blank" class="hover:underline">+91 93917 96645</a>
                         </li>
                         <li class="flex items-center justify-center md:justify-start gap-2">
-                            <i class="fa-brands fa-instagram text-pink-100"></i>
+                            <i class="fa-brands fa-instagram text-[#FBE8EF]"></i>
                             <a href="https://instagram.com/ranvita_creations" target="_blank" class="hover:underline">@ranvita_creations</a>
                         </li>
                     </ul>
@@ -298,7 +323,7 @@
             </div>
 
             <!-- Copyright -->
-            <div class="pt-6 text-center text-xs text-pink-200 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="pt-6 text-center text-xs text-[#EAC5D2] flex flex-col sm:flex-row justify-between items-center gap-2">
                 <p>&copy; 2026 Ranvita Creations. All Rights Reserved.</p>
                 <p>Made with <span class="text-pink-400">❤️</span> for handmade enthusiasts</p>
             </div>
@@ -308,7 +333,7 @@
 
     <!-- Product image zoom viewer -->
     <div id="product-image-modal" class="hidden fixed inset-0 z-[90] bg-black/90 p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Product image preview">
-      <button id="close-product-image" type="button" class="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white text-purple-900 text-3xl leading-none shadow" aria-label="Close image preview">&times;</button>
+      <button id="close-product-image" type="button" class="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white text-[#63384B] text-3xl leading-none shadow" aria-label="Close image preview">&times;</button>
       <img id="product-image-large" src="" alt="Enlarged product" class="max-w-full max-h-[88vh] object-contain rounded-lg shadow-2xl">
     </div>
 
@@ -317,16 +342,16 @@
       <button id="cart-backdrop" class="absolute inset-0 bg-black/50" aria-label="Close cart"></button>
       <section class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl overflow-y-auto p-5" role="dialog" aria-modal="true" aria-labelledby="cart-title">
         <div class="flex justify-between items-center border-b pb-3">
-          <h2 id="cart-title" class="text-xl font-bold text-purple-900">Your Cart</h2>
+          <h2 id="cart-title" class="text-xl font-bold text-[#63384B]">Your Cart</h2>
           <button id="close-cart" class="text-2xl text-gray-500" aria-label="Close">&times;</button>
         </div>
         <div id="cart-items" class="py-4 space-y-3"><p class="text-gray-500 text-sm">Your cart is empty.</p></div>
         <div class="border-t pt-4">
-          <div class="flex justify-between font-bold text-purple-900 text-lg"><span>Estimated Total</span><span id="cart-total">₹0</span></div>
+          <div class="flex justify-between font-bold text-[#63384B] text-lg"><span>Estimated Total</span><span id="cart-total">₹0</span></div>
           <p class="text-xs text-gray-500 mt-1">Delivery charges, if any, will be confirmed by us.</p>
         </div>
         <form id="order-form" class="mt-5 space-y-3">
-          <h3 class="font-bold text-purple-900">Delivery & Contact Details</h3>
+          <h3 class="font-bold text-[#63384B]">Delivery & Contact Details</h3>
           <label class="block text-sm">Your name *<input id="customer-name" required maxlength="80" class="mt-1 w-full border rounded-lg p-3" placeholder="Enter your name"></label>
           <label class="block text-sm">Phone number *<input id="customer-phone" required type="tel" inputmode="tel" pattern="[+]?[0-9\\s-]{10,15}" class="mt-1 w-full border rounded-lg p-3" placeholder="Your contact number"></label>
           <label class="block text-sm">Preferred dispatch date<input id="dispatch-date" type="date" class="mt-1 w-full border rounded-lg p-3"></label>
