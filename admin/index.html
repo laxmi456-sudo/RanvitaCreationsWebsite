@@ -34,7 +34,7 @@
         <div class="flex items-center justify-between gap-3 mb-4"><h3 id="form-heading" class="font-bold text-lg text-purple-900">Add a product</h3><button id="cancel-edit" type="button" class="hidden text-sm underline text-purple-800">Cancel edit</button></div>
         <form id="product-form" class="grid sm:grid-cols-2 gap-3">
           <label class="text-sm font-medium">Product name *<input id="product-name" required maxlength="120" class="mt-1 w-full border rounded-lg p-3"></label>
-          <label class="text-sm font-medium">Category *<select id="product-category" required class="mt-1 w-full border rounded-lg p-3"><option value="Bouquets">Bouquets</option><option value="Keychains">Keychains</option><option value="Customized Gifts">Customized Gifts</option><option value="Gift Boxes">Gift Boxes</option><option value="Home Decors">Home Decors</option><option value="Festive Themes">Festive Themes</option><option value="Other">Other</option></select></label>
+          <label class="text-sm font-medium">Category *<select id="product-category" required class="mt-1 w-full border rounded-lg p-3"><option value="">Loading categories...</option></select></label>
           <label class="text-sm font-medium">Selling price (₹) *<input id="product-price" type="number" min="1" step="1" required class="mt-1 w-full border rounded-lg p-3"></label>
           <label class="text-sm font-medium">Original price (₹, optional)<input id="original-price" type="number" min="1" step="1" class="mt-1 w-full border rounded-lg p-3"></label>
           <label class="text-sm font-medium">Discount price (₹, optional)<input id="discount-price" type="number" min="1" step="1" class="mt-1 w-full border rounded-lg p-3"></label>
@@ -53,6 +53,16 @@
           <label class="text-sm font-medium sm:col-span-2">Description<textarea id="product-description" rows="3" maxlength="1000" class="mt-1 w-full border rounded-lg p-3"></textarea></label>
           <div class="sm:col-span-2 flex flex-wrap gap-3 items-center"><button id="save-product" class="bg-[#5c2e82] text-white rounded-lg px-6 py-3 font-semibold">Save product</button><p id="product-message" role="status" class="text-sm"></p></div>
         </form>
+      </section>
+      <section class="bg-white rounded-2xl shadow p-5">
+        <div class="mb-4"><h3 class="font-bold text-lg text-purple-900">Manage Categories</h3><p class="text-sm text-gray-500 mt-1">Add, rename or delete categories. Active categories appear in the website menu.</p></div>
+        <form id="category-form" class="flex flex-col sm:flex-row gap-2">
+          <input id="category-name" required maxlength="50" class="flex-1 border rounded-lg p-3" placeholder="Enter category name">
+          <button id="save-category" class="bg-[#A65373] text-white rounded-lg px-5 py-3 font-semibold">Add Category</button>
+          <button id="cancel-category-edit" type="button" class="hidden border rounded-lg px-4 py-3">Cancel</button>
+        </form>
+        <p id="category-message" role="status" class="text-sm mt-2"></p>
+        <div id="admin-categories" class="mt-4 space-y-2"><p class="text-sm text-gray-500">Loading categories...</p></div>
       </section>
       <section class="bg-white rounded-2xl shadow p-5">
         <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg text-purple-900">Your products</h3><button id="refresh-products" class="text-sm text-purple-800 underline">Refresh</button></div>
