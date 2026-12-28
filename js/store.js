@@ -4,83 +4,160 @@ const SUPABASE_URL = "https://pzjyqfinoearwqlcxcyr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_6qlJiINJccJTqbuEEuwzAQ_3YJBg_bZ";
 const WHATSAPP_NUMBER = "919391796645";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-
 const grid = document.getElementById("product-grid");
+const CART_KEY = "ranvita_cart_v1";
+let productsById = new Map();
+let cart = readCart();
+
 const money = (value) => new Intl.NumberFormat("en-IN", {
   style: "currency", currency: "INR", maximumFractionDigits: 0
 }).format(Number(value || 0));
 
-async function getImageUrl(path) {
-  if (!path) return "";
-  // The products bucket is private, so request a short-lived URL.
-  const { data, error } = await supabase.storage.from("products").createSignedUrl(path, 3600);
-  if (error) {
-    console.warn("Could not load product image:", error.message);
-    return "";
-  }
-  return data.signedUrl;
+function readCart() {
+  try {
+    const value = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+    return Array.isArray(value) ? value.filter(x => x && typeof x.id === "string" && Number.isInteger(x.qty) && x.qty > 0) : [];
+  } catch { return []; }
 }
-
+function saveCart() {
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  renderCart();
+}
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
 }
-
+async function getImageUrl(path) {
+  if (!path) return "";
+  const { data, error } = await supabase.storage.from("products").createSignedUrl(path, 3600);
+  if (error) { console.warn("Product image:", error.message); return ""; }
+  return data.signedUrl;
+}
 function productCard(product, imageUrl) {
   const name = escapeHtml(product.name);
   const description = escapeHtml(product.description || "");
   const category = escapeHtml(product.category || "Handmade");
   const price = money(product.price);
-  const message = encodeURIComponent(`Hello Ranvita Creations! I would like to enquire about ${product.name} (${price}).`);
   const image = imageUrl
     ? `<img src="${imageUrl}" alt="${name}" class="w-full h-40 sm:h-48 object-cover" loading="lazy">`
     : `<div class="w-full h-40 sm:h-48 flex items-center justify-center bg-purple-100 text-purple-500"><i class="fa-solid fa-gift text-4xl"></i></div>`;
-
   return `
     <article class="bg-white rounded-xl shadow-md overflow-hidden border border-purple-100 flex flex-col hover:shadow-xl transition-shadow">
-      <div class="relative overflow-hidden">
-        ${image}
-        <span class="absolute top-2 right-2 bg-purple-800/85 text-white text-[10px] px-2 py-1 rounded-full">${category}</span>
-      </div>
+      <div class="relative overflow-hidden">${image}<span class="absolute top-2 right-2 bg-purple-800/85 text-white text-[10px] px-2 py-1 rounded-full">${category}</span></div>
       <div class="p-3 text-center flex-grow flex flex-col">
         <h3 class="font-semibold text-sm text-purple-950">${name}</h3>
         ${description ? `<p class="text-xs text-gray-500 mt-1">${description}</p>` : ""}
         <p class="text-purple-800 font-bold text-base mt-2">${price}</p>
-        <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${message}" target="_blank" rel="noopener"
-          class="mt-auto pt-3">
-          <span class="w-full inline-flex items-center justify-center gap-2 bg-[#5c2e82] hover:bg-purple-900 text-white text-xs py-2.5 px-2 rounded-lg font-medium">
-            <i class="fa-brands fa-whatsapp text-emerald-300"></i> Enquire on WhatsApp
-          </span>
-        </a>
+        <button type="button" data-add-cart="${escapeHtml(product.id)}" class="mt-3 w-full bg-[#5c2e82] hover:bg-purple-900 text-white text-xs py-2.5 px-2 rounded-lg font-semibold"><i class="fa-solid fa-bag-shopping mr-1"></i> Add to Cart</button>
       </div>
     </article>`;
 }
-
 async function loadProducts() {
   if (!grid) return;
-  const { data, error } = await supabase
-    .from("products")
+  const { data, error } = await supabase.from("products")
     .select("id,name,description,price,category,image_path")
-    .eq("is_active", true)
-    .order("created_at", { ascending: false });
-
+    .eq("is_active", true).order("created_at", { ascending: false });
   if (error) {
     console.error("Supabase products error:", error);
-    grid.innerHTML = '<p class="col-span-full text-center text-red-700 py-10">Products could not be loaded right now. Please try again later or contact us on WhatsApp.</p>';
+    grid.innerHTML = '<p class="col-span-full text-center text-red-700 py-10">Products could not be loaded. Please contact us on WhatsApp.</p>';
     return;
   }
-
-  if (!data || data.length === 0) {
+  productsById = new Map((data || []).map(p => [p.id, p]));
+  if (!data?.length) {
     grid.innerHTML = '<p class="col-span-full text-center text-purple-700 py-10">New handmade products are coming soon. Please check back shortly!</p>';
     return;
   }
-
-  const cards = await Promise.all(data.map(async (product) => {
-    const imageUrl = await getImageUrl(product.image_path);
-    return productCard(product, imageUrl);
-  }));
+  const cards = await Promise.all(data.map(async p => productCard(p, await getImageUrl(p.image_path))));
   grid.innerHTML = cards.join("");
+  grid.querySelectorAll("[data-add-cart]").forEach(button => button.addEventListener("click", () => {
+    addToCart(button.dataset.addCart);
+  }));
 }
-
+function addToCart(id) {
+  const product = productsById.get(id);
+  if (!product) return;
+  const existing = cart.find(item => item.id === id);
+  if (existing) existing.qty += 1;
+  else cart.push({ id, qty: 1 });
+  saveCart();
+  const drawer = document.getElementById("cart-drawer");
+  if (drawer) drawer.classList.remove("hidden");
+}
+function renderCart() {
+  const list = document.getElementById("cart-items");
+  const badge = document.getElementById("cart-badge");
+  const totalNode = document.getElementById("cart-total");
+  if (!list || !badge || !totalNode) return;
+  cart = cart.filter(item => productsById.has(item.id));
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
+  badge.textContent = String(count);
+  const total = cart.reduce((sum, item) => sum + Number(productsById.get(item.id)?.price || 0) * item.qty, 0);
+  totalNode.textContent = money(total);
+  if (!cart.length) {
+    list.innerHTML = '<p class="text-gray-500 text-sm py-4">Your cart is empty. Add a product to begin your order.</p>';
+    return;
+  }
+  list.innerHTML = cart.map(item => {
+    const p = productsById.get(item.id);
+    if (!p) return "";
+    return `<article class="border rounded-xl p-3">
+      <div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-sm text-purple-950">${escapeHtml(p.name)}</p><p class="text-xs text-gray-500">${money(p.price)} each</p></div>
+      <button type="button" data-remove="${escapeHtml(p.id)}" aria-label="Remove ${escapeHtml(p.name)}" class="text-red-600 px-2"><i class="fa-solid fa-trash"></i></button></div>
+      <div class="flex items-center gap-3 mt-2"><button type="button" data-minus="${escapeHtml(p.id)}" class="border rounded w-8 h-8">−</button><span class="text-sm font-semibold">${item.qty}</span><button type="button" data-plus="${escapeHtml(p.id)}" class="border rounded w-8 h-8">+</button><span class="ml-auto font-semibold text-sm">${money(Number(p.price) * item.qty)}</span></div>
+    </article>`;
+  }).join("");
+  list.querySelectorAll("[data-plus]").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.plus, 1)));
+  list.querySelectorAll("[data-minus]").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.minus, -1)));
+  list.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
+    cart = cart.filter(item => item.id !== b.dataset.remove); saveCart();
+  }));
+}
+function changeQty(id, delta) {
+  const item = cart.find(x => x.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+  saveCart();
+}
+function setupCart() {
+  const drawer = document.getElementById("cart-drawer");
+  const close = () => drawer?.classList.add("hidden");
+  document.getElementById("close-cart")?.addEventListener("click", close);
+  document.getElementById("cart-backdrop")?.addEventListener("click", close);
+  document.getElementById("order-form")?.addEventListener("submit", event => {
+    event.preventDefault();
+    const messageNode = document.getElementById("order-message");
+    if (!cart.length) {
+      messageNode.textContent = "Please add at least one product to your cart.";
+      return;
+    }
+    const name = document.getElementById("customer-name").value.trim();
+    const phone = document.getElementById("customer-phone").value.trim();
+    const date = document.getElementById("dispatch-date").value || "Not specified";
+    const location = document.getElementById("delivery-location").value.trim();
+    const notes = document.getElementById("custom-notes").value.trim() || "None";
+    if (!name || !phone || !location) {
+      messageNode.textContent = "Please fill in your name, phone number and delivery location.";
+      return;
+    }
+    const lines = cart.map(item => {
+      const p = productsById.get(item.id);
+      return `• ${p.name} × ${item.qty} = ${money(Number(p.price) * item.qty)}`;
+    });
+    const total = cart.reduce((sum, item) => sum + Number(productsById.get(item.id).price) * item.qty, 0);
+    const text = [
+      "Hello Ranvita Creations! I would like to place an order.",
+      "", "*ORDER DETAILS*", ...lines, `*Estimated total: ${money(total)}*`,
+      "", "*CUSTOMER DETAILS*", `Name: ${name}`, `Phone: ${phone}`,
+      `Preferred dispatch date: ${date}`, `Delivery location: ${location}`,
+      `Customization: ${notes}`,
+      "", "Please confirm availability, delivery charges and final order details. Thank you!"
+    ].join("\n");
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+  renderCart();
+}
+setupCart();
 loadProducts();
