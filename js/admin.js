@@ -105,6 +105,7 @@ async function checkSession() {
     adminPanel.classList.remove("hidden");
     $("owner-email").textContent = session.user.email || "Owner account";
     await loadProducts();
+    await loadGallery();
   } else {
     if (session) await supabase.auth.signOut();
     adminPanel.classList.add("hidden");
@@ -126,7 +127,99 @@ $("login-form").addEventListener("submit", async (event) => {
   }
   $("password").value = "";
   showMessage(loginMessage, "");
-  await checkSession();
+  await 
+
+const GALLERY_BUCKET = "customer-gallery";
+const galleryMessage = $("gallery-message");
+const galleryItemsBox = $("admin-gallery-items");
+
+async function loadGallery() {
+  if (!galleryItemsBox) return;
+  galleryItemsBox.textContent = "Loading customer memories...";
+  const { data, error } = await supabase.from("customer_gallery")
+    .select("id,customer_name,review_text,rating,media_path,media_type,is_active,created_at")
+    .order("created_at", { ascending: false });
+  if (error) {
+    galleryItemsBox.textContent = error.message + " — Please check the customer_gallery table setup.";
+    return;
+  }
+  if (!data?.length) {
+    galleryItemsBox.textContent = "No customer photos or videos uploaded yet.";
+    return;
+  }
+  galleryItemsBox.innerHTML = data.map(item => `
+    <article class="border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0 flex-1">
+        <p class="font-semibold text-purple-950">${safe(item.customer_name || "Customer")}</p>
+        <p class="text-xs text-amber-600">${item.rating ? "★".repeat(Number(item.rating)) + "☆".repeat(5 - Number(item.rating)) : "No rating"} · ${item.media_type?.startsWith("video/") ? "Video" : "Photo"} · ${item.is_active ? "Visible on website" : "Hidden"}</p>
+        <p class="text-sm text-gray-600 mt-1 break-words">${safe(item.review_text || "No written review")}</p>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <button type="button" data-gallery-toggle="${item.id}" data-active="${item.is_active}" class="text-xs border rounded-lg px-3 py-2">${item.is_active ? "Hide" : "Show"}</button>
+        <button type="button" data-gallery-delete="${item.id}" data-path="${safe(item.media_path)}" class="text-xs text-red-700 border border-red-200 rounded-lg px-3 py-2">Delete</button>
+      </div>
+    </article>`).join("");
+
+  galleryItemsBox.querySelectorAll("[data-gallery-toggle]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const { error: updateError } = await supabase.from("customer_gallery")
+        .update({ is_active: button.dataset.active !== "true" }).eq("id", button.dataset.galleryToggle);
+      if (updateError) alert(updateError.message); else await loadGallery();
+    });
+  });
+  galleryItemsBox.querySelectorAll("[data-gallery-delete]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (!confirm("Delete this customer photo/video and review? This cannot be undone.")) return;
+      const { error: deleteError } = await supabase.from("customer_gallery").delete().eq("id", button.dataset.galleryDelete);
+      if (deleteError) return alert(deleteError.message);
+      await supabase.storage.from(GALLERY_BUCKET).remove([button.dataset.path]);
+      await loadGallery();
+    });
+  });
+}
+
+$("gallery-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || user.id !== OWNER_UID) return showMessage(galleryMessage, "Please sign in with the owner account.", true);
+  const file = $("gallery-file").files[0];
+  if (!file) return showMessage(galleryMessage, "Please choose a customer photo or video.", true);
+  if (!(file.type.startsWith("image/") || file.type.startsWith("video/"))) return showMessage(galleryMessage, "Please choose an image or video file.", true);
+  if (file.size > 50 * 1024 * 1024) return showMessage(galleryMessage, "Please choose a file smaller than 50 MB.", true);
+  const button = $("save-gallery-item");
+  button.disabled = true;
+  showMessage(galleryMessage, "Uploading customer memory...");
+  const extension = (file.name.split(".").pop() || "file").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
+  try {
+    const { error: uploadError } = await supabase.storage.from(GALLERY_BUCKET).upload(path, file, {
+      cacheControl: "3600", upsert: false, contentType: file.type
+    });
+    if (uploadError) throw uploadError;
+    const { error: insertError } = await supabase.from("customer_gallery").insert({
+      customer_name: $("gallery-customer-name").value.trim() || null,
+      rating: $("gallery-rating").value ? Number($("gallery-rating").value) : null,
+      review_text: $("gallery-review").value.trim() || null,
+      media_path: path,
+      media_type: file.type,
+      is_active: true
+    });
+    if (insertError) {
+      await supabase.storage.from(GALLERY_BUCKET).remove([path]);
+      throw insertError;
+    }
+    $("gallery-form").reset();
+    showMessage(galleryMessage, "Customer memory uploaded successfully!");
+    await loadGallery();
+  } catch (error) {
+    showMessage(galleryMessage, error.message || "Could not upload this customer memory.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+$("refresh-gallery")?.addEventListener("click", loadGallery);
+
+checkSession();
 });
 
 $("logout").addEventListener("click", async () => {
