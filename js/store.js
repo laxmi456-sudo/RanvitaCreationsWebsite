@@ -116,7 +116,7 @@ async function loadProducts() {
   });
   const heading = document.querySelector("#products h2");
   const headings = { bouquets: "Bouquets", customizedgift: "Customized Gift", keychains: "Key Chains", homedecors: "Home Decors", festivethemes: "Festive Themes", offers: "Special Offers" };
-  if (heading) heading.textContent = headings[categoryKey] || "Featured Products";
+  if (heading) heading.textContent = headings[categoryKey] || (categoryKey === "all" ? "Featured Products" : requestedCategory);
   if (!visibleProducts.length) {
     grid.innerHTML = '<p class="col-span-full text-center text-[#80566A] py-10">No products found in this category yet. Please check back soon!</p>';
     for (const id of ["new-arrivals-section", "discount-section"]) document.getElementById(id)?.classList.add("hidden");
@@ -269,5 +269,6 @@ async function loadCustomerGallery() {
 }
 
 setupCart();
+loadStoreCategories();
 loadProducts();
 loadCustomerGallery();
