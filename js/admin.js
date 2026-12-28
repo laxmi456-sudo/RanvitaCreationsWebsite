@@ -127,7 +127,8 @@ $("login-form").addEventListener("submit", async (event) => {
   }
   $("password").value = "";
   showMessage(loginMessage, "");
-  await 
+  await checkSession();
+});
 
 const GALLERY_BUCKET = "customer-gallery";
 const galleryMessage = $("gallery-message");
@@ -218,9 +219,6 @@ $("gallery-form")?.addEventListener("submit", async event => {
   }
 });
 $("refresh-gallery")?.addEventListener("click", loadGallery);
-
-checkSession();
-});
 
 $("logout").addEventListener("click", async () => {
   await supabase.auth.signOut();
