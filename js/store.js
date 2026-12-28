@@ -64,6 +64,7 @@ async function loadProducts() {
     return;
   }
   productsById = new Map((data || []).map(p => [p.id, p]));
+  renderCart();
   if (!data?.length) {
     grid.innerHTML = '<p class="col-span-full text-center text-purple-700 py-10">New handmade products are coming soon. Please check back shortly!</p>';
     return;
