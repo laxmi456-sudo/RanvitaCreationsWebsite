@@ -38,7 +38,9 @@ function productCard(product, imageUrl) {
   const name = escapeHtml(product.name);
   const description = escapeHtml(product.description || "");
   const category = escapeHtml(product.category || "Handmade");
-  const price = money(product.price);
+  const discounted = Number(product.discount_price) > 0 && Number(product.original_price) > Number(product.discount_price);
+  const currentPrice = discounted ? product.discount_price : product.price;
+  const price = money(currentPrice);
   const image = imageUrl
     ? `<div class="w-full aspect-square flex items-center justify-center bg-white p-2"><img src="${imageUrl}" alt="${name}" class="w-full h-full object-contain" loading="lazy"></div>`
     : `<div class="w-full aspect-square flex items-center justify-center bg-purple-100 text-purple-500"><i class="fa-solid fa-gift text-4xl"></i></div>`;
@@ -48,7 +50,7 @@ function productCard(product, imageUrl) {
       <div class="p-3 text-center flex-grow flex flex-col">
         <h3 class="font-semibold text-sm text-purple-950 line-clamp-2 min-h-10">${name}</h3>
         ${description ? `<p class="text-xs text-gray-500 mt-1 line-clamp-2 min-h-8">${description}</p>` : ""}
-        <div class="mt-2 flex items-center justify-center gap-2 flex-wrap"><p class="text-purple-800 font-bold text-base">${price}</p><span class="text-[10px] font-semibold text-green-700 border border-green-200 bg-green-50 rounded-full px-2 py-1">Price Fixed</span></div>
+        <div class="mt-2 flex items-center justify-center gap-2 flex-wrap"><p class="text-purple-800 font-bold text-base">${price}</p>${discounted ? `<span class="text-xs text-gray-500 line-through">${money(product.original_price)}</span><span class="text-[10px] font-bold text-white bg-pink-600 rounded-full px-2 py-1">SALE</span>` : `<span class="text-[10px] font-semibold text-green-700 border border-green-200 bg-green-50 rounded-full px-2 py-1">Price Fixed</span>`}${product.is_new_arrival ? `<span class="text-[10px] font-bold text-white bg-purple-600 rounded-full px-2 py-1">NEW</span>` : ""}</div>
         <button type="button" data-add-cart="${escapeHtml(product.id)}" class="mt-auto pt-3 w-full bg-[#5c2e82] hover:bg-purple-900 text-white text-xs py-2.5 px-2 rounded-lg font-semibold"><i class="fa-solid fa-bag-shopping mr-1"></i> Add to Cart</button>
       </div>
     </article>`;
@@ -56,8 +58,8 @@ function productCard(product, imageUrl) {
 async function loadProducts() {
   if (!grid) return;
   const { data, error } = await supabase.from("products")
-    .select("id,name,description,price,category,image_path")
-    .eq("is_active", true).order("created_at", { ascending: false });
+    .select("id,name,description,price,category,image_path,sort_order,is_new_arrival,original_price,discount_price")
+    .eq("is_active", true).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
   if (error) {
     console.error("Supabase products error:", error);
     grid.innerHTML = '<p class="col-span-full text-center text-red-700 py-10">Products could not be loaded. Please contact us on WhatsApp.</p>';
@@ -93,7 +95,7 @@ function renderCart() {
   cart = cart.filter(item => productsById.has(item.id));
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   badge.textContent = String(count);
-  const total = cart.reduce((sum, item) => sum + Number(productsById.get(item.id)?.price || 0) * item.qty, 0);
+  const total = cart.reduce((sum, item) => { const p = productsById.get(item.id); return sum + Number(p?.discount_price > 0 && p?.original_price > p?.discount_price ? p.discount_price : p?.price || 0) * item.qty; }, 0);
   totalNode.textContent = money(total);
   if (!cart.length) {
     list.innerHTML = '<p class="text-gray-500 text-sm py-4">Your cart is empty. Add a product to begin your order.</p>';
@@ -103,9 +105,9 @@ function renderCart() {
     const p = productsById.get(item.id);
     if (!p) return "";
     return `<article class="border rounded-xl p-3">
-      <div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-sm text-purple-950">${escapeHtml(p.name)}</p><p class="text-xs text-gray-500">${money(p.price)} each · Price fixed</p></div>
+      <div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-sm text-purple-950">${escapeHtml(p.name)}</p><p class="text-xs text-gray-500">${money(p.discount_price > 0 && p.original_price > p.discount_price ? p.discount_price : p.price)} each${p.discount_price > 0 && p.original_price > p.discount_price ? ` · Sale (was ${money(p.original_price)})` : " · Price fixed"}</p></div>
       <button type="button" data-remove="${escapeHtml(p.id)}" aria-label="Remove ${escapeHtml(p.name)}" class="text-red-600 px-2"><i class="fa-solid fa-trash"></i></button></div>
-      <div class="flex items-center gap-3 mt-2"><button type="button" data-minus="${escapeHtml(p.id)}" class="border rounded w-8 h-8">−</button><span class="text-sm font-semibold">${item.qty}</span><button type="button" data-plus="${escapeHtml(p.id)}" class="border rounded w-8 h-8">+</button><span class="ml-auto font-semibold text-sm">${money(Number(p.price) * item.qty)}</span></div>
+      <div class="flex items-center gap-3 mt-2"><button type="button" data-minus="${escapeHtml(p.id)}" class="border rounded w-8 h-8">−</button><span class="text-sm font-semibold">${item.qty}</span><button type="button" data-plus="${escapeHtml(p.id)}" class="border rounded w-8 h-8">+</button><span class="ml-auto font-semibold text-sm">${money(Number(p.discount_price > 0 && p.original_price > p.discount_price ? p.discount_price : p.price) * item.qty)}</span></div>
     </article>`;
   }).join("");
   list.querySelectorAll("[data-plus]").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.plus, 1)));
@@ -152,11 +154,11 @@ function setupCart() {
       const p = productsById.get(item.id);
       const photoUrl = p.image_path ? await getImageUrl(p.image_path) : "";
       return [
-        `• ${p.name} × ${item.qty} = ${money(Number(p.price) * item.qty)} (Price fixed)`,
+        `• ${p.name} × ${item.qty} = ${money(Number(p.discount_price > 0 && p.original_price > p.discount_price ? p.discount_price : p.price) * item.qty)}${p.discount_price > 0 && p.original_price > p.discount_price ? ` (Discounted from ${money(p.original_price)})` : " (Price fixed)"}`,
         photoUrl ? `Photo: ${photoUrl}` : "Photo: Not available"
       ].join("\n");
     }));
-    const total = cart.reduce((sum, item) => sum + Number(productsById.get(item.id).price) * item.qty, 0);
+    const total = cart.reduce((sum, item) => { const p = productsById.get(item.id); return sum + Number(p.discount_price > 0 && p.original_price > p.discount_price ? p.discount_price : p.price) * item.qty; }, 0);
     const text = [
       "Hello Ranvita Creations! I would like to place an order.",
       "", "*ORDER DETAILS*", ...lines, `*Estimated total: ${money(total)}*`,
