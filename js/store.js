@@ -100,11 +100,12 @@ async function loadProducts() {
     if (categoryKey === "bouquets") return category.includes("bouquet") || category.includes("flower");
     if (categoryKey === "customizedgift") return category.includes("customizedgift") || (category.includes("customized") && category.includes("gift"));
     if (categoryKey === "keychains") return category.includes("keychain") || (category.includes("key") && category.includes("chain"));
-    if (categoryKey === "photoframes") return category.includes("photoframe") || (category.includes("photo") && category.includes("frame"));
+    if (categoryKey === "homedecors") return category.includes("homedecor") || (category.includes("home") && category.includes("decor"));
+    if (categoryKey === "festivethemes") return category.includes("festivetheme") || (category.includes("festive") && category.includes("theme"));
     return category === categoryKey;
   });
   const heading = document.querySelector("#products h2");
-  const headings = { bouquets: "Bouquets", customizedgift: "Customized Gift", keychains: "Key Chains", photoframes: "Photo Frames", offers: "Special Offers" };
+  const headings = { bouquets: "Bouquets", customizedgift: "Customized Gift", keychains: "Key Chains", homedecors: "Home Decors", festivethemes: "Festive Themes", offers: "Special Offers" };
   if (heading) heading.textContent = headings[categoryKey] || "Featured Products";
   if (!visibleProducts.length) {
     grid.innerHTML = '<p class="col-span-full text-center text-purple-700 py-10">No products found in this category yet. Please check back soon!</p>';
