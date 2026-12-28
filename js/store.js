@@ -96,12 +96,16 @@ async function loadProducts() {
   const visibleProducts = (data || []).filter(product => {
     const category = String(product.category || "").toLowerCase().replace(/[^a-z]/g, "");
     if (categoryKey === "all" || !categoryKey) return true;
+    if (categoryKey === "offers") return Number(product.discount_price) > 0 && Number(product.original_price) > Number(product.discount_price);
     if (categoryKey === "bouquets") return category.includes("bouquet") || category.includes("flower");
+    if (categoryKey === "bagbouquets") return category.includes("bagbouquet") || (category.includes("bag") && category.includes("bouquet"));
     if (categoryKey === "keychains") return category.includes("keychain") || (category.includes("key") && category.includes("chain"));
+    if (categoryKey === "photoframes") return category.includes("photoframe") || (category.includes("photo") && category.includes("frame"));
     return category === categoryKey;
   });
   const heading = document.querySelector("#products h2");
-  if (heading) heading.textContent = categoryKey === "bouquets" ? "Bouquets" : categoryKey === "keychains" ? "Key Chains" : "Featured Products";
+  const headings = { bouquets: "Bouquets", bagbouquets: "Bag Bouquets", keychains: "Key Chains", photoframes: "Photo Frames", offers: "Special Offers" };
+  if (heading) heading.textContent = headings[categoryKey] || "Featured Products";
   if (!visibleProducts.length) {
     grid.innerHTML = '<p class="col-span-full text-center text-purple-700 py-10">No products found in this category yet. Please check back soon!</p>';
     for (const id of ["new-arrivals-section", "discount-section"]) document.getElementById(id)?.classList.add("hidden");
@@ -109,7 +113,8 @@ async function loadProducts() {
   }
   const cards = await Promise.all(visibleProducts.map(async p => ({ product: p, html: productCard(p, await getImageUrl(p.image_path)) })));
   grid.innerHTML = cards.map(x => x.html).join("");
-  const newItems = cards.filter(x => x.product.is_new_arrival);
+  const isAllProducts = categoryKey === "all" || !categoryKey;
+  const newItems = cards.filter(x => isAllProducts && x.product.is_new_arrival);
   const saleItems = cards.filter(x => Number(x.product.discount_price) > 0 && Number(x.product.original_price) > Number(x.product.discount_price));
   const newSection = document.getElementById("new-arrivals-section");
   const saleSection = document.getElementById("discount-section");
