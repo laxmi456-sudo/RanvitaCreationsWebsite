@@ -48,7 +48,7 @@ function productCard(product, imageUrl) {
       <div class="p-3 text-center flex-grow flex flex-col">
         <h3 class="font-semibold text-sm text-purple-950 line-clamp-2 min-h-10">${name}</h3>
         ${description ? `<p class="text-xs text-gray-500 mt-1 line-clamp-2 min-h-8">${description}</p>` : ""}
-        <p class="text-purple-800 font-bold text-base mt-2">${price}</p>
+        <div class="mt-2 flex items-center justify-center gap-2 flex-wrap"><p class="text-purple-800 font-bold text-base">${price}</p><span class="text-[10px] font-semibold text-green-700 border border-green-200 bg-green-50 rounded-full px-2 py-1">Price Fixed</span></div>
         <button type="button" data-add-cart="${escapeHtml(product.id)}" class="mt-auto pt-3 w-full bg-[#5c2e82] hover:bg-purple-900 text-white text-xs py-2.5 px-2 rounded-lg font-semibold"><i class="fa-solid fa-bag-shopping mr-1"></i> Add to Cart</button>
       </div>
     </article>`;
@@ -103,7 +103,7 @@ function renderCart() {
     const p = productsById.get(item.id);
     if (!p) return "";
     return `<article class="border rounded-xl p-3">
-      <div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-sm text-purple-950">${escapeHtml(p.name)}</p><p class="text-xs text-gray-500">${money(p.price)} each</p></div>
+      <div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-sm text-purple-950">${escapeHtml(p.name)}</p><p class="text-xs text-gray-500">${money(p.price)} each · Price fixed</p></div>
       <button type="button" data-remove="${escapeHtml(p.id)}" aria-label="Remove ${escapeHtml(p.name)}" class="text-red-600 px-2"><i class="fa-solid fa-trash"></i></button></div>
       <div class="flex items-center gap-3 mt-2"><button type="button" data-minus="${escapeHtml(p.id)}" class="border rounded w-8 h-8">−</button><span class="text-sm font-semibold">${item.qty}</span><button type="button" data-plus="${escapeHtml(p.id)}" class="border rounded w-8 h-8">+</button><span class="ml-auto font-semibold text-sm">${money(Number(p.price) * item.qty)}</span></div>
     </article>`;
@@ -126,7 +126,7 @@ function setupCart() {
   const close = () => drawer?.classList.add("hidden");
   document.getElementById("close-cart")?.addEventListener("click", close);
   document.getElementById("cart-backdrop")?.addEventListener("click", close);
-  document.getElementById("order-form")?.addEventListener("submit", event => {
+  document.getElementById("order-form")?.addEventListener("submit", async event => {
     event.preventDefault();
     const messageNode = document.getElementById("order-message");
     if (!cart.length) {
@@ -142,21 +142,34 @@ function setupCart() {
       messageNode.textContent = "Please fill in your name, phone number and delivery location.";
       return;
     }
-    const lines = cart.map(item => {
+    const whatsappWindow = window.open("about:blank", "_blank");
+    if (!whatsappWindow) {
+      messageNode.textContent = "Please allow pop-ups to continue to WhatsApp.";
+      return;
+    }
+    messageNode.textContent = "Preparing your order with product photo links...";
+    const lines = await Promise.all(cart.map(async item => {
       const p = productsById.get(item.id);
-      return `• ${p.name} × ${item.qty} = ${money(Number(p.price) * item.qty)}`;
-    });
+      const photoUrl = p.image_path ? await getImageUrl(p.image_path) : "";
+      return [
+        `• ${p.name} × ${item.qty} = ${money(Number(p.price) * item.qty)} (Price fixed)`,
+        photoUrl ? `Photo: ${photoUrl}` : "Photo: Not available"
+      ].join("\n");
+    }));
     const total = cart.reduce((sum, item) => sum + Number(productsById.get(item.id).price) * item.qty, 0);
     const text = [
       "Hello Ranvita Creations! I would like to place an order.",
       "", "*ORDER DETAILS*", ...lines, `*Estimated total: ${money(total)}*`,
+      "", "*BULK ORDERS:* Special discounted prices are available for bulk quantities. Please ask for a bulk order quote.",
       "", "*CUSTOMER DETAILS*", `Name: ${name}`, `Phone: ${phone}`,
       `Preferred dispatch date: ${date}`, `Delivery location: ${location}`,
       `Customization: ${notes}`,
       "", "Please confirm availability, delivery charges and final order details. Thank you!"
     ].join("\n");
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    whatsappWindow.location.href = url;
+    messageNode.textContent = "Opening WhatsApp...";
+
   });
   renderCart();
 }
