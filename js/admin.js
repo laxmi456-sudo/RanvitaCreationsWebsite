@@ -11,7 +11,16 @@ const adminPanel = $("admin-panel");
 const loginMessage = $("login-message");
 const productMessage = $("product-message");
 const productsBox = $("admin-products");
-let editingProduct = null;\nlet cropImage = null;\nlet cropZoom = 1;\nlet cropOffsetX = 0;\nlet cropOffsetY = 0;\nlet dragging = false;\nlet lastPointerX = 0;\nlet lastPointerY = 0;\nconst cropCanvas = $("image-canvas");\nconst cropContext = cropCanvas.getContext("2d");
+let editingProduct = null;
+let cropImage = null;
+let cropZoom = 1;
+let cropOffsetX = 0;
+let cropOffsetY = 0;
+let dragging = false;
+let lastPointerX = 0;
+let lastPointerY = 0;
+const cropCanvas = $("image-canvas");
+const cropContext = cropCanvas.getContext("2d");
 
 function showMessage(element, message, isError = false) {
   element.textContent = message;
