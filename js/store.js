@@ -98,13 +98,13 @@ async function loadProducts() {
     if (categoryKey === "all" || !categoryKey) return true;
     if (categoryKey === "offers") return Number(product.discount_price) > 0 && Number(product.original_price) > Number(product.discount_price);
     if (categoryKey === "bouquets") return category.includes("bouquet") || category.includes("flower");
-    if (categoryKey === "basketbouquets") return category.includes("basketbouquet") || (category.includes("basket") && category.includes("bouquet"));
+    if (categoryKey === "customizedgift") return category.includes("customizedgift") || (category.includes("customized") && category.includes("gift"));
     if (categoryKey === "keychains") return category.includes("keychain") || (category.includes("key") && category.includes("chain"));
     if (categoryKey === "photoframes") return category.includes("photoframe") || (category.includes("photo") && category.includes("frame"));
     return category === categoryKey;
   });
   const heading = document.querySelector("#products h2");
-  const headings = { bouquets: "Bouquets", basketbouquets: "Basket Bouquets", keychains: "Key Chains", photoframes: "Photo Frames", offers: "Special Offers" };
+  const headings = { bouquets: "Bouquets", customizedgift: "Customized Gift", keychains: "Key Chains", photoframes: "Photo Frames", offers: "Special Offers" };
   if (heading) heading.textContent = headings[categoryKey] || "Featured Products";
   if (!visibleProducts.length) {
     grid.innerHTML = '<p class="col-span-full text-center text-purple-700 py-10">No products found in this category yet. Please check back soon!</p>';
