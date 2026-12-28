@@ -179,15 +179,17 @@ async function loadProducts() {
   });
   productsBox.querySelectorAll("[data-up], [data-down]").forEach(button => {
     button.addEventListener("click", async () => {
-      const index = data.findIndex(p => p.id === (button.dataset.up || button.dataset.down));
-      const otherIndex = button.dataset.up ? index - 1 : index + 1;
-      if (index < 0 || otherIndex < 0 || otherIndex >= data.length) return;
-      const current = data[index], other = data[otherIndex];
-      const firstOrder = Number(current.sort_order || 0), secondOrder = Number(other.sort_order || 0);
-      const { error: e1 } = await supabase.from("products").update({sort_order: secondOrder}).eq("id", current.id);
-      if (e1) return alert(e1.message);
-      const { error: e2 } = await supabase.from("products").update({sort_order: firstOrder}).eq("id", other.id);
-      if (e2) return alert(e2.message);
+      const movingId = button.dataset.up || button.dataset.down;
+      const ordered = [...data];
+      const index = ordered.findIndex(p => p.id === movingId);
+      const nextIndex = button.dataset.up ? index - 1 : index + 1;
+      if (index < 0 || nextIndex < 0 || nextIndex >= ordered.length) return;
+      [ordered[index], ordered[nextIndex]] = [ordered[nextIndex], ordered[index]];
+      for (let position = 0; position < ordered.length; position++) {
+        const { error: orderError } = await supabase.from("products")
+          .update({sort_order: (position + 1) * 10}).eq("id", ordered[position].id);
+        if (orderError) return alert(orderError.message);
+      }
       await loadProducts();
     });
   });
