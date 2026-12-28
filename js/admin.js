@@ -137,8 +137,8 @@ $("logout").addEventListener("click", async () => {
 async function loadProducts() {
   productsBox.textContent = "Loading products...";
   const { data, error } = await supabase.from("products")
-    .select("id,name,description,price,category,is_active,image_path")
-    .order("created_at", { ascending: false });
+    .select("id,name,description,price,category,is_active,image_path,sort_order,is_new_arrival,original_price,discount_price")
+    .order("sort_order", { ascending: true }).order("created_at", { ascending: false });
   if (error) {
     productsBox.textContent = error.message;
     return;
@@ -149,9 +149,9 @@ async function loadProducts() {
   }
   productsBox.innerHTML = data.map(p => `
     <article class="border rounded-xl p-3 flex items-center justify-between gap-3">
-      <div class="min-w-0"><p class="font-semibold text-purple-950">${safe(p.name)}</p><p class="text-xs text-gray-500">${safe(p.category)} · ₹${Number(p.price).toLocaleString("en-IN")} · ${p.is_active ? "Visible" : "Hidden"}</p></div>
+      <div class="min-w-0"><p class="font-semibold text-purple-950">${safe(p.name)}</p><p class="text-xs text-gray-500">${safe(p.category)} · ₹${Number(p.price).toLocaleString("en-IN")}${p.discount_price > 0 && p.original_price > p.discount_price ? ` (Sale ₹${Number(p.discount_price).toLocaleString("en-IN")})` : ""} · ${p.is_new_arrival ? "New Arrival · " : ""}${p.is_active ? "Visible" : "Hidden"}</p><p class="text-xs text-gray-400">Order: ${Number(p.sort_order || 0)}</p></div>
       <div class="flex gap-2 shrink-0">
-        <button data-edit="${p.id}" class="text-xs border border-purple-200 text-purple-800 rounded-lg px-3 py-2">Edit</button>
+        <button data-up="${p.id}" class="text-xs border rounded-lg px-2 py-2" title="Move up">↑</button><button data-down="${p.id}" class="text-xs border rounded-lg px-2 py-2" title="Move down">↓</button><button data-edit="${p.id}" class="text-xs border border-purple-200 text-purple-800 rounded-lg px-3 py-2">Edit</button>
         <button data-toggle="${p.id}" data-active="${p.is_active}" class="text-xs border rounded-lg px-3 py-2">${p.is_active ? "Hide" : "Show"}</button>
         <button data-delete="${p.id}" class="text-xs text-red-700 border border-red-200 rounded-lg px-3 py-2">Delete</button>
       </div>
@@ -165,12 +165,30 @@ async function loadProducts() {
       $("product-name").value = p.name || "";
       $("product-category").value = p.category || "Other";
       $("product-price").value = p.price;
+      $("original-price").value = p.original_price ?? "";
+      $("discount-price").value = p.discount_price ?? "";
+      $("sort-order").value = p.sort_order ?? 0;
+      $("is-new-arrival").checked = Boolean(p.is_new_arrival);
       $("product-description").value = p.description || "";
       $("product-image").value = "";
       $("form-heading").textContent = "Edit product";
       $("save-product").textContent = "Update product";
       $("cancel-edit").classList.remove("hidden");
       $("product-form").scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  });
+  productsBox.querySelectorAll("[data-up], [data-down]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const index = data.findIndex(p => p.id === (button.dataset.up || button.dataset.down));
+      const otherIndex = button.dataset.up ? index - 1 : index + 1;
+      if (index < 0 || otherIndex < 0 || otherIndex >= data.length) return;
+      const current = data[index], other = data[otherIndex];
+      const firstOrder = Number(current.sort_order || 0), secondOrder = Number(other.sort_order || 0);
+      const { error: e1 } = await supabase.from("products").update({sort_order: secondOrder}).eq("id", current.id);
+      if (e1) return alert(e1.message);
+      const { error: e2 } = await supabase.from("products").update({sort_order: firstOrder}).eq("id", other.id);
+      if (e2) return alert(e2.message);
+      await loadProducts();
     });
   });
   productsBox.querySelectorAll("[data-toggle]").forEach(button => {
@@ -219,6 +237,10 @@ $("product-form").addEventListener("submit", async (event) => {
       description: $("product-description").value.trim() || null,
       price: Number($("product-price").value),
       category: $("product-category").value,
+      original_price: $("original-price").value ? Number($("original-price").value) : null,
+      discount_price: $("discount-price").value ? Number($("discount-price").value) : null,
+      sort_order: Number($("sort-order").value || 0),
+      is_new_arrival: $("is-new-arrival").checked,
       image_path: imagePath || editingProduct?.image_path || null,
       is_active: editingProduct ? editingProduct.is_active : true
     };
