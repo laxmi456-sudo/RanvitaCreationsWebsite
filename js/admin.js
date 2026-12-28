@@ -11,6 +11,7 @@ const adminPanel = $("admin-panel");
 const loginMessage = $("login-message");
 const productMessage = $("product-message");
 const productsBox = $("admin-products");
+let editingProduct = null;
 
 function showMessage(element, message, isError = false) {
   element.textContent = message;
@@ -76,11 +77,28 @@ async function loadProducts() {
     <article class="border rounded-xl p-3 flex items-center justify-between gap-3">
       <div class="min-w-0"><p class="font-semibold text-purple-950">${safe(p.name)}</p><p class="text-xs text-gray-500">${safe(p.category)} · ₹${Number(p.price).toLocaleString("en-IN")} · ${p.is_active ? "Visible" : "Hidden"}</p></div>
       <div class="flex gap-2 shrink-0">
+        <button data-edit="${p.id}" class="text-xs border border-purple-200 text-purple-800 rounded-lg px-3 py-2">Edit</button>
         <button data-toggle="${p.id}" data-active="${p.is_active}" class="text-xs border rounded-lg px-3 py-2">${p.is_active ? "Hide" : "Show"}</button>
         <button data-delete="${p.id}" class="text-xs text-red-700 border border-red-200 rounded-lg px-3 py-2">Delete</button>
       </div>
     </article>`).join("");
 
+  productsBox.querySelectorAll("[data-edit]").forEach(button => {
+    button.addEventListener("click", () => {
+      const p = data.find(item => item.id === button.dataset.edit);
+      if (!p) return;
+      editingProduct = p;
+      $("product-name").value = p.name || "";
+      $("product-category").value = p.category || "Other";
+      $("product-price").value = p.price;
+      $("product-description").value = p.description || "";
+      $("product-image").value = "";
+      $("form-heading").textContent = "Edit product";
+      $("save-product").textContent = "Update product";
+      $("cancel-edit").classList.remove("hidden");
+      $("product-form").scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  });
   productsBox.querySelectorAll("[data-toggle]").forEach(button => {
     button.addEventListener("click", async () => {
       const id = button.dataset.toggle;
@@ -127,16 +145,22 @@ $("product-form").addEventListener("submit", async (event) => {
       description: $("product-description").value.trim() || null,
       price: Number($("product-price").value),
       category: $("product-category").value,
-      image_path: imagePath,
+      image_path: imagePath || editingProduct?.image_path || null,
       is_active: true
     };
-    const { error } = await supabase.from("products").insert(product);
+    const query = editingProduct
+      ? supabase.from("products").update(product).eq("id", editingProduct.id)
+      : supabase.from("products").insert(product);
+    const { error } = await query;
     if (error) {
       if (imagePath) await supabase.storage.from("products").remove([imagePath]);
       throw error;
     }
-    $("product-form").reset();
-    showMessage(productMessage, "Product saved successfully.");
+    if (editingProduct && imagePath && editingProduct.image_path) {
+      await supabase.storage.from("products").remove([editingProduct.image_path]);
+    }
+    resetProductForm();
+    showMessage(productMessage, editingProduct ? "Product updated successfully." : "Product saved successfully.");
     await loadProducts();
   } catch (error) {
     showMessage(productMessage, error.message || "Could not save product.", true);
@@ -145,6 +169,14 @@ $("product-form").addEventListener("submit", async (event) => {
   }
 });
 
+function resetProductForm() {
+  editingProduct = null;
+  $("product-form").reset();
+  $("form-heading").textContent = "Add a product";
+  $("save-product").textContent = "Save product";
+  $("cancel-edit").classList.add("hidden");
+}
+$("cancel-edit").addEventListener("click", resetProductForm);
 $("refresh-products").addEventListener("click", loadProducts);
 supabase.auth.onAuthStateChange(() => {
   setTimeout(checkSession, 0);
