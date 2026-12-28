@@ -40,16 +40,16 @@ function productCard(product, imageUrl) {
   const category = escapeHtml(product.category || "Handmade");
   const price = money(product.price);
   const image = imageUrl
-    ? `<div class="w-full h-48 sm:h-56 flex items-center justify-center bg-white"><img src="${imageUrl}" alt="${name}" class="max-w-full max-h-full w-auto h-auto object-contain" loading="lazy"></div>`
-    : `<div class="w-full h-48 sm:h-56 flex items-center justify-center bg-purple-100 text-purple-500"><i class="fa-solid fa-gift text-4xl"></i></div>`;
+    ? `<div class="w-full aspect-square flex items-center justify-center bg-white p-2"><img src="${imageUrl}" alt="${name}" class="w-full h-full object-contain" loading="lazy"></div>`
+    : `<div class="w-full aspect-square flex items-center justify-center bg-purple-100 text-purple-500"><i class="fa-solid fa-gift text-4xl"></i></div>`;
   return `
-    <article class="bg-white rounded-xl shadow-md overflow-hidden border border-purple-100 flex flex-col hover:shadow-xl transition-shadow">
+    <article class="h-full bg-white rounded-xl shadow-md overflow-hidden border border-purple-100 flex flex-col hover:shadow-xl transition-shadow">
       <div class="relative overflow-hidden">${image}<span class="absolute top-2 right-2 bg-purple-800/85 text-white text-[10px] px-2 py-1 rounded-full">${category}</span></div>
       <div class="p-3 text-center flex-grow flex flex-col">
-        <h3 class="font-semibold text-sm text-purple-950">${name}</h3>
-        ${description ? `<p class="text-xs text-gray-500 mt-1">${description}</p>` : ""}
+        <h3 class="font-semibold text-sm text-purple-950 line-clamp-2 min-h-10">${name}</h3>
+        ${description ? `<p class="text-xs text-gray-500 mt-1 line-clamp-2 min-h-8">${description}</p>` : ""}
         <p class="text-purple-800 font-bold text-base mt-2">${price}</p>
-        <button type="button" data-add-cart="${escapeHtml(product.id)}" class="mt-3 w-full bg-[#5c2e82] hover:bg-purple-900 text-white text-xs py-2.5 px-2 rounded-lg font-semibold"><i class="fa-solid fa-bag-shopping mr-1"></i> Add to Cart</button>
+        <button type="button" data-add-cart="${escapeHtml(product.id)}" class="mt-auto pt-3 w-full bg-[#5c2e82] hover:bg-purple-900 text-white text-xs py-2.5 px-2 rounded-lg font-semibold"><i class="fa-solid fa-bag-shopping mr-1"></i> Add to Cart</button>
       </div>
     </article>`;
 }
