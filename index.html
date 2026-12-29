@@ -49,25 +49,34 @@
             background: #f1f1f1;
         }
         ::-webkit-scrollbar-thumb {
-            background: #8E7CC3;
+            background: #D58AA6;
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #6A5ACD;
+            background: #A52A58;
         }
         .banner-glow {
             filter: drop-shadow(0 10px 15px rgba(92, 46, 130, 0.15));
         }
 
-        /* Ranvita Creations — elegant rose & warm ivory finish */
+        /* Ranvita Creations — signature blush pink, berry and soft gold */
         :root { color-scheme: light; }
         html { scroll-padding-top: 5.5rem; }
         body { background: #FFFAF8 !important; }
-        header { background: #A65373 !important; }
-        #mobile-menu { background: #87405A !important; }
-        #mobile-menu a { border-radius: 0.65rem; }
-        #mobile-menu a:active { background: #74364F !important; }
-        footer { background: #A65373 !important; }
+        header { background: linear-gradient(110deg, #FCE7ED 0%, #F8D8E2 52%, #F5D0DC 100%) !important; color: #761B3D !important; border-bottom: 2px solid #D8A85B; box-shadow: 0 5px 18px rgba(126, 35, 67, .12) !important; }
+        header nav a { color: #761B3D !important; font-weight: 600; }
+        header nav a:hover { color: #B52B5D !important; }
+        header nav a[href="index.html"] { color: #FFFFFF !important; background: linear-gradient(135deg, #B72C60, #8F1748); border: 1px solid #E5B96D; border-radius: 999px; padding: .45rem .85rem; box-shadow: 0 2px 7px rgba(115, 20, 57, .18); }
+        header .ml-auto a, header .ml-auto button { color: #761B3D !important; }
+        header .ml-auto a:hover, header .ml-auto button:hover { background: rgba(255,255,255,.55) !important; color: #B52B5D !important; }
+        header #cart-badge { color: #fff !important; background: #B72C60 !important; border-color: #F8D8E2 !important; }
+        header > div:nth-of-type(2) { background: linear-gradient(90deg, #EFC0D0, #F8DCE5, #EFC0D0) !important; border-top: 1px solid rgba(142, 35, 72, .12); color: #761B3D !important; }
+        header > div:nth-of-type(2) a, header > div:nth-of-type(2) span { color: #761B3D !important; }
+        header > div:nth-of-type(2) a[href*="wa.me"] { color: #fff !important; background: #8D234B !important; border-color: #D8A85B !important; }
+        #mobile-menu { background: linear-gradient(160deg, #FCE7ED, #F5D0DC) !important; border-color: #D8A85B !important; }
+        #mobile-menu a { border-radius: 0.65rem; color: #761B3D !important; }
+        #mobile-menu a:active, #mobile-menu a:hover { background: #EFC0D0 !important; color: #761B3D !important; }
+        footer { background: #8F234C !important; }
         .hero img { display: block; width: 100%; height: auto; }
         @media (max-width: 639px) {
           header > div:first-child { padding-left: 0.85rem; padding-right: 0.85rem; }
